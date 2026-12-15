@@ -335,3 +335,61 @@ footer .fd{color:var(--brass2)}
 [data-view=det] .dhead .en,[data-view=det] .dhead .ct{display:none}
 [data-view=det] .dhead .cd{grid-column:2}
 }
+/* ---- v7 more products on the first screen (owner 15 Dec: "most of the things are head part, product not showing") ---- */
+.tools .wrap{padding-top:8px;gap:6px 8px}
+#q{height:38px;font-size:14.5px}
+#sort,#vbtn{height:38px}
+.chips .wrap{padding-top:7px;padding-bottom:7px;gap:6px}
+.chips a{flex-direction:row;align-items:baseline;gap:6px;padding:5px 12px}
+.cnt{padding-top:8px}
+.pager{margin:6px 0 2px;gap:8px 14px}
+.pager-b{margin:22px 0 8px}
+.per button,.pnav button{height:34px;min-width:36px;padding:0 10px}
+#list > section{padding-top:14px}
+#list > section:first-child{padding-top:6px}
+#list h2{padding-bottom:6px;margin-bottom:10px;gap:2px 10px}
+#list h2 .en{font-size:19px}
+#list h2 .ar{font-size:15px}
+#sort option{color:var(--ink)}
+@media (max-width:639px){
+.top .kick{display:none}
+.top{padding:9px 0 10px}
+.hd{gap:7px}
+.hd-t{gap:3px}
+.top h1{font-size:19px}
+.top h1 .ar{font-size:15px}
+.top .co-n{font-size:13.5px;gap:0 8px}
+.top .co-n .ar{font-size:13.5px}
+.co-d{font-size:10.5px;column-gap:12px;line-height:1.35}
+.co-d [lang=ar]{font-size:10.5px}
+.top .drop{font-size:11px;gap:6px}
+.top .dr-ar{font-size:11.5px}
+.top .drop .bxi{width:15px;height:15px}
+.top .cta{min-height:32px;padding:2px 10px 2px 8px;font-size:12px;gap:6px}
+.top .cta .wai{width:17px;height:17px}
+.top .cta .mli{width:16px;height:16px}
+.srch{flex:1 1 0;min-width:0}
+.ctl{flex:0 0 auto;gap:6px}
+.sortl{flex:0 0 auto;width:auto;position:relative}
+#sort{flex:0 0 42px;width:42px;padding:0;color:transparent;text-indent:-999px;border-radius:10px}
+.sortl::before{content:"\2191\2193";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;letter-spacing:-2px;font-size:15px;font-weight:600;color:var(--forest);pointer-events:none;font-family:"Segoe UI",Roboto,Arial,sans-serif}
+#vbtn{padding:0 11px}
+#vbtn > span:not(.vicon){display:none}
+.pager{justify-content:space-between;gap:8px}
+.per{gap:4px}
+.per .pl{flex-direction:column;gap:0;font-size:10.5px;line-height:1.15;margin-inline-end:2px}
+.pnav{gap:4px}
+.pnav .prev,.pnav .next{min-width:0}
+.pnav .pinfo{padding:0 4px;font-size:13px}
+.per button,.pnav button{padding:0 8px;min-width:34px;font-size:13px}
+#q{font-size:14px;padding-right:36px}
+#list h2 .en{font-size:16px}
+#list h2 .ar{font-size:13.5px}
+#list h2 em{font-size:11px;padding:1px 7px}
+}
+@media (min-width:480px) and (max-width:639px){
+[data-view=l] .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hd{grid-template-columns:minmax(0,1fr) auto;column-gap:14px}
+.top .contact{flex-direction:column;gap:6px}
+.top .cta{flex:0 0 auto;justify-content:flex-start}
+}
