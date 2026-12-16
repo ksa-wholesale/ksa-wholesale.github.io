@@ -393,3 +393,52 @@ footer .fd{color:var(--brass2)}
 .top .contact{flex-direction:column;gap:6px}
 .top .cta{flex:0 0 auto;justify-content:flex-start}
 }
+/* ---- v8 admin page: password box + prices (owner 16 Dec) ---- */
+.atag{display:inline-block;margin-inline-end:6px;padding:1px 7px;border-radius:5px;background:var(--brass2);color:var(--forest);font-size:10.5px;font-weight:700;letter-spacing:.12em;vertical-align:1px}
+.lock{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+.lock input{height:40px;width:230px;min-width:0;border:1px solid rgba(227,203,145,.6);border-radius:999px;background:rgba(255,255,255,.07);color:#fff;padding:0 16px;font:inherit;font-size:14px;outline:none}
+.lock input::placeholder{color:#B9C4BB}
+.lock input:focus{border-color:var(--brass2);box-shadow:0 0 0 3px rgba(227,203,145,.25)}
+.lock button,.unl button{height:40px;padding:0 18px;border-radius:999px;border:0;background:var(--brass2);color:var(--forest);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.lock button:disabled{opacity:.6;cursor:wait}
+.lock button:focus-visible,.unl button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.lockmsg{flex-basis:100%;font-size:12.5px;color:#F6C7B9;text-align:end}
+.lockmsg:empty{display:none}
+.unl{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 14px;font-size:13px;color:var(--brass2)}
+.unl button{height:34px;background:transparent;border:1px solid rgba(227,203,145,.6);color:#fff;font-weight:500}
+.unl button:hover{background:rgba(227,203,145,.14)}
+.nm .pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 10px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.3}
+.nm .pr b{font-size:15.5px;font-weight:600;color:var(--forest)}
+.nm .pr .pq{padding-left:10px;border-left:1px solid var(--line)}
+[data-view=m] .nm .pr{font-size:11px;gap:0 7px}
+[data-view=m] .nm .pr b{font-size:13.5px}
+[data-view=m] .nm .pr .pq{padding-left:7px}
+[data-view=s] .nm .pr,[data-view=list] .nm .pr{flex-wrap:nowrap;white-space:nowrap;font-size:11px;gap:0 8px}
+[data-view=s] .nm .pr b,[data-view=list] .nm .pr b{font-size:12.5px}
+[data-view=s] .nm .pr .pq,[data-view=list] .nm .pr .pq{padding-left:8px}
+.lbpr{display:inline-block;margin-top:10px;padding:4px 16px;border-radius:999px;background:#fff;color:var(--forest);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:pre}
+/* Details with prices: photo | item no. | name | price | category */
+.dhead .pr{display:none}
+.pon[data-view=det] .card,.pon[data-view=det] .dhead{grid-template-columns:44px minmax(0,.55fr) minmax(0,1.3fr) minmax(0,.75fr) minmax(0,1fr)}
+.pon[data-view=det] .nm .pr,.pon[data-view=det] .dhead .pr{grid-column:4;grid-row:1}
+.pon[data-view=det] .nm .ct,.pon[data-view=det] .dhead .ct{grid-column:5;grid-row:1}
+.pon[data-view=det] .dhead .pr{display:block;font-size:12px;font-weight:500;letter-spacing:.04em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pon[data-view=det] .dhead .pr [lang=ar]{font-size:12px;letter-spacing:0}
+.pon[data-view=det] .nm .pr{flex-wrap:nowrap;white-space:nowrap}
+@media (min-width:760px){
+.pon[data-view=cont] .nm .pr{grid-column:1;grid-row:3}
+.pon[data-view=cont] .nm .ct{grid-column:1;grid-row:4}
+}
+@media (max-width:639px){
+.top-a .hd{grid-template-columns:minmax(0,1fr)}
+.lock{justify-content:stretch}
+.lock input{flex:1 1 0;width:auto;height:38px}
+.lock button{height:38px;padding:0 14px;font-size:13px}
+.lockmsg{text-align:start}
+.unl{justify-content:space-between}
+.pon[data-view=det] .card,.pon[data-view=det] .dhead{grid-template-columns:40px minmax(0,1fr)}
+.pon[data-view=det] .nm .pr{grid-column:2;grid-row:3}
+.pon[data-view=det] .nm .ct{grid-column:2;grid-row:4}
+.pon[data-view=det] .ph{grid-row:1 / span 4}
+.pon[data-view=det] .dhead .pr,.pon[data-view=det] .dhead .ct{display:none}
+}

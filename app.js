@@ -40,13 +40,21 @@
   });
   var byEl = new Map();
   function esc(t) { return String(t).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
+  /* v8 prices: admin page only, after the password (admin.js hands them over); { n: [item no., price, unit, pcs] } */
+  var PR = null;
+  function priceOf(c) { var p = PR && PR[c.n]; return p && p[0] === c.cd ? p : null; }
+  function priceHtml(c) {
+    var p = priceOf(c);
+    return p ? '<p class="pr" dir="ltr"><span class="pp"><b>' + esc(p[1]) + '</b> / ' + esc(p[2]) + '</span><span class="pq">PCS ' +
+      esc(p[3]) + '</span></p>' : "";
+  }
   function cardEl(c) {                                   /* a card is made the first time its page is shown */
     if (c.el) return c.el;
     var li = d.createElement("li");
     li.className = "card"; li.setAttribute("data-n", c.n); li.setAttribute("data-g", c.g);
     li.innerHTML = '<a class="ph" href="' + esc(c.img) + '"><img src="' + esc(c.th) + '" width="' + c.w + '" height="' + c.h +
       '" loading="lazy" decoding="async" alt="' + esc(c.cd + " " + c.en) + '"></a><div class="nm"><p class="cd">' + esc(c.cd) +
-      '</p><p class="en">' + esc(c.en) + '</p><p class="ct"><span class="ce">' + esc(c.cen) + '</span><span class="sep"> \u00b7 </span>' +
+      '</p><p class="en">' + esc(c.en) + '</p>' + priceHtml(c) + '<p class="ct"><span class="ce">' + esc(c.cen) + '</span><span class="sep"> \u00b7 </span>' +
       '<span class="ca" lang="ar" dir="rtl">' + esc(c.car) + '</span></p></div>';
     c.el = li; c.a = li.firstChild; byEl.set(li, c);
     return li;
@@ -297,7 +305,7 @@
 
   /* ---- photo viewer (large photo) ---- */
   var lb = $("lb"), lbFig = $("lbfig"), lbImg = $("lbimg"), lbCd = $("lbcd"), lbEn = $("lben"), lbCt = $("lbct"),
-    lbN = $("lbn"), lbPrev = $("lbprev"), lbNext = $("lbnext"), lbClose = $("lbx"), lbWa = $("lbwa");
+    lbN = $("lbn"), lbPrev = $("lbprev"), lbNext = $("lbnext"), lbClose = $("lbx"), lbWa = $("lbwa"), lbPr = $("lbpr");
   var WA = lbWa ? lbWa.getAttribute("data-wa") : "";
   var cur = -1, lastFocus = null, pushed = false;
   function showLB() {
@@ -305,6 +313,7 @@
     lbImg.src = c.img; lbImg.alt = c.cd + " " + c.en;
     lbCd.textContent = c.cd; lbEn.textContent = c.en;
     lbCt.textContent = c.cen + " · " + c.car;
+    if (lbPr) { var p = priceOf(c); lbPr.hidden = !p; lbPr.textContent = p ? p[1] + " / " + p[2] + "  ·  PCS " + p[3] : ""; }
     lbN.textContent = fmt(cur + 1) + " / " + fmt(seq.length);
     lbPrev.disabled = cur <= 0; lbNext.disabled = cur >= seq.length - 1;
     /* v5: WhatsApp message names the item shown */
@@ -383,6 +392,15 @@
     requestAnimationFrame(function () { ticking = false; tt.classList.toggle("show", window.pageYOffset > 900); });
   }, { passive: true });
   tt.addEventListener("click", function () { window.scrollTo(0, 0); });
+
+  /* ---- prices (admin page): admin.js calls this after the right password; the cards are made again with the price ---- */
+  window.WC_PRICES_SET = function (map) {
+    PR = map || null;
+    cards.forEach(function (c) { if (c.el) { byEl.delete(c.el); c.el = null; c.a = null; } });
+    body.classList.toggle("pon", !!PR);
+    draw();
+    if (!lb.hidden && seq[cur]) showLB();
+  };
 
   /* ---- start ---- */
   /* the viewer adds a history step (Back closes it); the browser must not jump back to an old scroll spot when it goes */
