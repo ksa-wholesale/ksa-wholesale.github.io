@@ -23,7 +23,7 @@
     });
   }
   function show(data) {
-    window.WC_PRICES_SET(data.p);
+    window.WC_PRICES_SET(data.p, data.v);
     form.hidden = true; on.hidden = false;
   }
 

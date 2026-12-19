@@ -31,18 +31,21 @@
 
   /* ---- the products (data.js) ---- */
   var DATA = window.WC_DATA || { groups: [], items: [] }, GROUPS = DATA.groups;
+  /* v9: a low price item is [.., Low Price Items, w, h, its own category]: it sits in the Low Price section (g), its card
+     names its own category (g2), and that category's chip finds it too */
   var cards = DATA.items.map(function (r, i) {
-    var gn = GROUPS[r[3] - 1] || ["", ""], fn = ("000" + r[0]).slice(-4) + ".webp";
-    var c = { n: r[0], i: i, g: r[3], cd: r[1], en: r[2], cen: gn[0], car: gn[1], w: r[4], h: r[5],
+    var g2 = r[6] || r[3], gn = GROUPS[g2 - 1] || ["", ""], gl = GROUPS[r[3] - 1] || ["", ""], fn = ("000" + r[0]).slice(-4) + ".webp";
+    var c = { n: r[0], i: i, g: r[3], g2: g2, lp: !!r[6], cd: r[1], en: r[2], cen: gn[0], car: gn[1], w: r[4], h: r[5],
       img: P + "i/" + fn, th: P + "t/" + fn, el: null, a: null, ok: true };
-    c.key = norm(c.cd + " " + c.cd.replace(/-/g, "") + " " + c.en + " " + c.cen + " " + c.car);
+    c.key = norm(c.cd + " " + c.cd.replace(/-/g, "") + " " + c.en + " " + c.cen + " " + c.car + (c.lp ? " " + gl[0] + " " + gl[1] : ""));
     return c;
   });
   var byEl = new Map();
   function esc(t) { return String(t).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
   /* v8 prices: admin page only, after the password (admin.js hands them over); { n: [item no., price, unit, pcs] } */
-  var PR = null;
-  function priceOf(c) { var p = PR && PR[c.n]; return p && p[0] === c.cd ? p : null; }
+  var PR = null, PRV = 1;
+  /* v9: low price items show a price only from a prices file that has the low price lists (v2), never an older price */
+  function priceOf(c) { var p = PR && PR[c.n]; if (c.lp && PRV < 2) return null; return p && p[0] === c.cd ? p : null; }
   function priceHtml(c) {
     var p = priceOf(c);
     return p ? '<p class="pr" dir="ltr"><span class="pp"><b>' + esc(p[1]) + '</b> / ' + esc(p[2]) + '</span><span class="pq">PCS ' +
@@ -102,7 +105,7 @@
     var list = st.sort === "cat" ? cards : cards.slice().sort(CMP[st.sort]);
     counts = {};
     seq = list.filter(function (c) {
-      var ok = !st.g || c.g === st.g;
+      var ok = !st.g || c.g === st.g || c.g2 === st.g;
       for (var k = 0; ok && k < terms.length; k++) ok = c.key.indexOf(terms[k]) >= 0;
       c.ok = ok;
       if (ok) counts[c.g] = (counts[c.g] || 0) + 1;
@@ -394,8 +397,8 @@
   tt.addEventListener("click", function () { window.scrollTo(0, 0); });
 
   /* ---- prices (admin page): admin.js calls this after the right password; the cards are made again with the price ---- */
-  window.WC_PRICES_SET = function (map) {
-    PR = map || null;
+  window.WC_PRICES_SET = function (map, v) {
+    PR = map || null; PRV = +v || 1;
     cards.forEach(function (c) { if (c.el) { byEl.delete(c.el); c.el = null; c.a = null; } });
     body.classList.toggle("pon", !!PR);
     draw();
