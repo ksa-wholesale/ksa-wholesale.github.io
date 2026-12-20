@@ -186,18 +186,23 @@
   function thumb(n) { return ROOT + "t/" + ("000" + n).slice(-4) + ".webp"; }
 
   /* ---------------------------------------------------------------- dialogs */
+  /* html.modal stops the page scrolling while a dialog is open. Every dialog opened here takes the
+     lock off again when it closes (X, Back, Esc, tap outside), so the page can never stay stuck. */
+  function unlock() { if (!d.querySelector("dialog[open]")) root.classList.remove("modal"); }
   function openModal(dlg) {
     if (!dlg || dlg.open) return;
+    dlg.addEventListener("close", unlock); /* same function every time, so the browser keeps only one */
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
     root.classList.add("modal");
   }
   function closeModal(dlg) {
     if (!dlg || !dlg.open) return;
     if (dlg.close) dlg.close(); else dlg.removeAttribute("open");
+    unlock();
   }
   function wireModal(dlg, inner) {
     if (!dlg) return;
-    dlg.addEventListener("close", function () { if (!d.querySelector("dialog[open]")) root.classList.remove("modal"); });
+    dlg.addEventListener("close", unlock);
     dlg.addEventListener("click", function (e) { if (e.target === dlg) closeModal(dlg); });
     if (inner) inner.addEventListener("click", function (e) { e.stopPropagation(); });
   }
