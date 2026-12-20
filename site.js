@@ -1,0 +1,501 @@
+/* Arwa Wholesale website + Wholesale Catalogue (v10): shared shell for every page.
+   Language (English / Arabic, saved), header (shrink, hide on scroll down in the catalogue, phone menu), search palette,
+   quote list (saved in this browser, sent on WhatsApp), toasts, effects (spotlight, tilt, magnetic buttons, counters,
+   word reveal, scroll reveal fallback), back to top. Nothing is sent anywhere: WhatsApp opens only when the visitor taps it. */
+(function () {
+  "use strict";
+  var d = document, root = d.documentElement, body = d.body;
+  var $ = function (id) { return d.getElementById(id); };
+  var reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var fine = !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches);
+  var PAGE = body.getAttribute("data-page") || "", KIND = body.getAttribute("data-kind") || "", ROOT = body.getAttribute("data-root") || "";
+  var WA = body.getAttribute("data-wa") || "", HOME = body.getAttribute("data-home") || "";
+  var CATURL = PAGE === "home" ? "catalogue/" : "./";
+  function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function num(n) { return Number(n).toLocaleString("en-US"); }
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+  };
+
+  /* ---------------------------------------------------------------- words */
+  var D = {
+    en: {
+      lang: "العربية", menu: "Menu", close: "Close", prev: "Previous", next: "Next", clear: "Clear search", toTop: "Back to top",
+      prods: "Products", products: "products", found: "results",
+      cnt: "{a}–{b} of {n} products", cntF: "{a}–{b} of {k} results", cnt0: "No products",
+      perPage: "Per page", page: "Page", sort_cat: "Category", sort_code_a: "Item No. A–Z", sort_code_d: "Item No. Z–A",
+      sort_en_a: "Name A–Z", sort_en_d: "Name Z–A",
+      added: "Added to your quote list", updated: "Quantity updated", removed: "Removed from your quote list", copied: "Item number copied",
+      listCopied: "List copied", nocopy: "Could not copy here", cleared: "Quote list cleared",
+      inList: "In Your List", addShort: "Add to quote list", remove: "Remove", qtyL: "Qty",
+      qHello: "Hello, I would like a wholesale quotation for these items:", qLine: "{i}. {cd} – {en} – Qty: {q}", qNote: "Notes",
+      waItem: "Hello, I am interested in item {cd} – {en} (wholesale catalogue).",
+      searching: "Loading products…", palNone: "No products found. Try another word or an item number.",
+      palCount: "{n} matches", palOne: "1 match", palAll: "See All {n} Results in the Catalogue", palOpen: "Open the Full Catalogue",
+      lpBadge: "Low Price", of: "of"
+    },
+    ar: {
+      skip: "تخطَّ إلى المحتوى", brand: "أروى", tag: "مورّد بالجملة", nBrand: "كتالوج الجملة", nTag: "مجموعة المنتجات", nAdmin: "الإدارة · الأسعار",
+      nHome: "الرئيسية", nCat: "الكتالوج", nLow: "أسعار منخفضة", nOrder: "طريقة الطلب", nAbout: "من نحن", nContact: "تواصل معنا",
+      sBtn: "ابحث عن المنتجات", wa: "واتساب", lang: "English", menu: "القائمة", close: "إغلاق", prev: "السابق", next: "التالي",
+      clear: "امسح البحث", toTop: "إلى الأعلى",
+      fAbout: "مورّد بالجملة في الرياض للمحلات والسوبرماركت والمتاجر الإلكترونية في جميع مناطق المملكة.", fWa: "تواصل معنا عبر واتساب",
+      fPages: "الصفحات", fContact: "التواصل", fCo: "المؤسسة", crL: "السجل التجاري", vatL: "الرقم الضريبي",
+      cr: "© 2026 مؤسسة أروى عبدالله محمد الربع للتجارة", fTax: "فاتورة ضريبية مع كل طلب", addr: "3926 زهر اللؤلؤ، حي الريان، الرياض 14212",
+      /* catalogue */
+      catH: "كتالوج الجملة", catSub: "كل منتج بصورته ورقمه واسمه. أضف الأصناف إلى قائمة عرض السعر وأرسلها إلينا عبر واتساب.",
+      prods: "منتج", products: "منتج", cats: "فئة", lpShort: "سعر منخفض", found: "نتيجة",
+      qph: "ابحث بالاسم أو رقم الصنف", sort: "ترتيب", view: "عرض", viewH: "طريقة العرض", all: "الكل",
+      v_xl: "رموز كبيرة جدًا", v_l: "رموز كبيرة", v_m: "رموز متوسطة", v_s: "رموز صغيرة", v_list: "قائمة", v_det: "تفاصيل", v_tile: "تجانب", v_cont: "المحتوى",
+      hCode: "رقم الصنف", hName: "الاسم", hCat: "الفئة", hPr: "السعر · العدد",
+      none: "لا توجد منتجات مطابقة", showAll: "عرض كل المنتجات",
+      cnt: "{a}–{b} من {n} منتج", cntF: "{a}–{b} من {k} نتيجة", cnt0: "لا توجد منتجات",
+      perPage: "لكل صفحة", page: "صفحة", sort_cat: "حسب الفئة", sort_code_a: "رقم الصنف تصاعديًا", sort_code_d: "رقم الصنف تنازليًا",
+      sort_en_a: "الاسم A–Z", sort_en_d: "الاسم Z–A",
+      lpBadge: "سعر منخفض", zoom: "اضغط للتكبير", lbHint: "اسحب أو استخدم الأسهم", addQ: "أضف إلى قائمة عرض السعر", askWa: "اسأل عبر واتساب",
+      added: "تمت الإضافة إلى قائمتك", updated: "تم تحديث الكمية", removed: "تم الحذف من قائمتك", copied: "تم نسخ رقم الصنف",
+      listCopied: "تم نسخ القائمة", nocopy: "تعذّر النسخ هنا", cleared: "تم مسح القائمة",
+      inList: "في قائمتك", addShort: "أضف إلى قائمة عرض السعر", remove: "حذف", qtyL: "الكمية",
+      qList: "قائمة عرض السعر", qdH: "قائمة عرض السعر", qdSub: "حدّد كمية كل صنف وأرسل القائمة إلينا عبر واتساب. نؤكد التوفر ونرد عليك بعرض سعر.",
+      qdEmpty: "قائمتك فارغة. اضغط + على أي منتج لإضافته.", qdNote: "ملاحظات (اختياري)", qdSend: "أرسل عبر واتساب", qdCopy: "انسخ القائمة", qdClear: "امسح القائمة",
+      qHello: "مرحبًا، أرغب في عرض سعر بالجملة لهذه الأصناف:", qLine: "{i}. {cd} – {en} – الكمية: {q}", qNote: "ملاحظات",
+      waItem: "مرحبًا، أرغب في الصنف رقم {cd} – {en} من كتالوج الجملة.",
+      searching: "جارٍ تحميل المنتجات…", palNone: "لا توجد منتجات مطابقة. جرّب كلمة أخرى أو رقم الصنف.",
+      palCount: "{n} نتيجة", palOne: "نتيجة واحدة", palAll: "عرض جميع النتائج ({n}) في الكتالوج", palOpen: "افتح الكتالوج الكامل", palAllKey: "",
+      of: "من",
+      /* home */
+      pill: "مورّد بالجملة في الرياض", h1: "زوّد متجرك من مورّد واحد",
+      cta1: "تصفّح الكتالوج", cta2: "اطلب عرض سعر", s1: "منتج", s2: "فئة", s3: "صنف بسعر منخفض",
+      fh: "طلب جملة", f1: "أرسل قائمتك", f2: "استلم عرض السعر", f3: "يصل إلى محلك",
+      eb1: "الكتالوج", rh: "كل ما يحتاجه المتجر في كتالوج واحد", rp: "كل منتج بصورته ورقمه واسمه. افتح أي فئة لترى جميع منتجاتها.",
+      full: "افتح الكتالوج الكامل", qlab: "ابحث عن المنتجات",
+      lh: "أصناف بأسعار منخفضة", lp: "أصناف سريعة البيع بأقل أسعار الجملة لدينا، للسوبرماركت والمحلات والمتاجر الإلكترونية. نرسل الأسعار عند الطلب.",
+      lc1: "اطلب قائمة الأسعار", lc2: "شاهد جميع الأصناف منخفضة السعر",
+      eb2: "طريقة الطلب", wh: "الجملة للمحلات والسوبرماركت", wp: "أرسل لنا أرقام الأصناف والكميات التي تحتاجها، ونرد عليك بعرض سعر.",
+      w1: "سوبرماركت", w2: "محلات التجزئة", w3: "المتاجر الإلكترونية", w4: "الموزعون",
+      eb3: "من نحن", ah: "مؤسسة تجارية سعودية مسجلة", ap: "نورّد للمحلات والسوبرماركت والمتاجر الإلكترونية في جميع مناطق المملكة من مكتبنا في حي الريان بالرياض.",
+      k1: "السجل التجاري", k2: "الرقم الضريبي", k3: "العنوان",
+      eb4: "تواصل معنا", th: "أخبرنا بما تحتاجه", tp: "املأ النموذج وأرسله إلينا عبر واتساب، أو راسلنا بالبريد الإلكتروني.",
+      lead: "{n} منتج في {c} فئة، متاحة للطلب. أرسل لنا أرقام الأصناف والكميات، ونرد عليك بعرض سعر ونوصل الطلب كاملًا إلى محلك.",
+      hsPh: "ابحث في {n} منتج بالاسم أو رقم الصنف",
+      em: "البريد الإلكتروني", fn: "الاسم", fs: "المتجر أو الشركة", fc: "المدينة", fm: "رسالتك أو أرقام الأصناف", fw: "أرسل عبر واتساب", fy: "انسخ الرسالة"
+    }
+  };
+  var EN = {};
+  function capture() {
+    d.querySelectorAll("[data-t]").forEach(function (e) { var k = e.getAttribute("data-t"); if (!(k in EN)) EN[k] = e.textContent; });
+    d.querySelectorAll("[data-tp]").forEach(function (e) { var k = e.getAttribute("data-tp"); if (!(k in EN)) EN[k] = e.getAttribute("placeholder"); });
+    d.querySelectorAll("[data-ta]").forEach(function (e) { var k = e.getAttribute("data-ta"); if (!(k in EN)) EN[k] = e.getAttribute("aria-label"); });
+  }
+  var lang = root.lang === "ar" ? "ar" : "en", subs = [];
+  function t(k, vars) {
+    var s = (lang === "ar" && D.ar[k] != null) ? D.ar[k] : (D.en[k] != null ? D.en[k] : (EN[k] != null ? EN[k] : k));
+    if (vars) for (var v in vars) s = s.split("{" + v + "}").join(vars[v]);
+    return s;
+  }
+  /* {n} and {c} in an Arabic text take the 1st and 2nd number written in the English page text */
+  function nums(v, en) {
+    if (v.indexOf("{") < 0) return v;
+    var m = String(en || "").match(/\d[\d,]*/g) || [];
+    return v.split("{n}").join(m[0] || "").split("{c}").join(m[1] || "");
+  }
+  /* numbers inside Arabic text stay as typed (0-9), wrapped so they read left to right */
+  function apply() {
+    d.querySelectorAll("[data-t]").forEach(function (e) {
+      var k = e.getAttribute("data-t"), v = lang === "ar" && D.ar[k] != null ? nums(D.ar[k], EN[k]) : (EN[k] != null ? EN[k] : e.textContent);
+      if (e.classList.contains("split")) split(e, v); else if (e.textContent !== v) e.textContent = v;
+    });
+    d.querySelectorAll("[data-tp]").forEach(function (e) {
+      var k = e.getAttribute("data-tp");
+      e.setAttribute("placeholder", lang === "ar" && D.ar[k] != null ? nums(D.ar[k], EN[k]) : EN[k]);
+    });
+    d.querySelectorAll("[data-ta]").forEach(function (e) { e.setAttribute("aria-label", t(e.getAttribute("data-ta"))); });
+    var lb = $("lang");
+    if (lb) lb.setAttribute("aria-label", t("lang"));
+    var mb = $("mbtn");
+    if (mb) mb.setAttribute("aria-label", t("menu"));
+  }
+  function setLang(l, save) {
+    lang = l === "ar" ? "ar" : "en";
+    root.lang = lang;
+    root.dir = lang === "ar" ? "rtl" : "ltr";
+    apply();
+    subs.forEach(function (fn) { try { fn(lang); } catch (e) { /* keep going */ } });
+    if (save) store.set("ws.lang", lang);
+    renderQuote();
+  }
+  /* headline: one span per word so the words can rise one after another */
+  function split(e, text) {
+    e.textContent = "";
+    String(text).split(/(\s+)/).forEach(function (w, i) {
+      if (!w) return;
+      if (/^\s+$/.test(w)) { e.appendChild(d.createTextNode(" ")); return; }
+      var s = el("span", "w", w);
+      s.style.setProperty("--i", String(Math.floor(i / 2)));
+      e.appendChild(s);
+    });
+  }
+
+  /* ---------------------------------------------------------------- search text */
+  function norm(s) {
+    s = String(s || "").toLowerCase();
+    if (s.normalize) s = s.normalize("NFKD");
+    s = s.replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, "")
+      .replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627").replace(/\u0649/g, "\u064a")
+      .replace(/\u0629/g, "\u0647").replace(/\u0624/g, "\u0648").replace(/\u0626/g, "\u064a")
+      .replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x660); })
+      .replace(/[\u06f0-\u06f9]/g, function (c) { return String(c.charCodeAt(0) - 0x6f0); });
+    return s.replace(/[^0-9a-z\u0600-\u06ff]+/g, " ").trim();
+  }
+  var IDX = null, idxWait = null;
+  function index() {
+    if (IDX) return Promise.resolve(IDX);
+    if (idxWait) return idxWait;
+    idxWait = new Promise(function (ok, bad) {
+      function build() {
+        var W = window.WC_DATA, G = W.groups;
+        IDX = W.items.map(function (r) {
+          var g2 = r[6] || r[3], gn = G[g2 - 1] || ["", ""], lp = !!r[6];
+          return { n: r[0], cd: r[1], en: r[2], g: r[3], g2: g2, lp: lp, cen: gn[0], car: gn[1],
+            key: norm(r[1] + " " + r[1].replace(/-/g, "") + " " + r[2] + " " + gn[0] + " " + gn[1] + (lp ? " " + G[r[3] - 1][0] + " " + G[r[3] - 1][1] : "")) };
+        });
+        ok(IDX);
+      }
+      if (window.WC_DATA) { build(); return; }
+      var s = d.createElement("script");
+      s.src = ROOT + "data.js";
+      s.onload = function () { if (window.WC_DATA) build(); else bad(new Error("no data")); };
+      s.onerror = function () { idxWait = null; bad(new Error("load")); };
+      d.head.appendChild(s);
+    });
+    return idxWait;
+  }
+  function search(q, limit) {
+    var words = norm(q).split(" ").filter(Boolean), hits = [];
+    if (!words.length || !IDX) return { total: 0, list: [] };
+    var first = words[0];
+    IDX.forEach(function (it) {
+      for (var i = 0; i < words.length; i++) if (it.key.indexOf(words[i]) < 0) return;
+      var cd = it.cd.toLowerCase();
+      hits.push({ it: it, s: cd.indexOf(first) === 0 || cd.replace(/-/g, "").indexOf(first) === 0 ? 0 : norm(it.en).indexOf(first) === 0 ? 1 : 2 });
+    });
+    hits.sort(function (a, z) { return a.s - z.s || a.it.n - z.it.n; });
+    return { total: hits.length, list: hits.slice(0, limit || 12).map(function (h) { return h.it; }) };
+  }
+  function thumb(n) { return ROOT + "t/" + ("000" + n).slice(-4) + ".webp"; }
+
+  /* ---------------------------------------------------------------- dialogs */
+  function openModal(dlg) {
+    if (!dlg || dlg.open) return;
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    root.classList.add("modal");
+  }
+  function closeModal(dlg) {
+    if (!dlg || !dlg.open) return;
+    if (dlg.close) dlg.close(); else dlg.removeAttribute("open");
+  }
+  function wireModal(dlg, inner) {
+    if (!dlg) return;
+    dlg.addEventListener("close", function () { if (!d.querySelector("dialog[open]")) root.classList.remove("modal"); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) closeModal(dlg); });
+    if (inner) inner.addEventListener("click", function (e) { e.stopPropagation(); });
+  }
+
+  /* ---------------------------------------------------------------- toasts (a popover, so they show above an open dialog) */
+  var toasts = $("toasts");
+  if (toasts && toasts.showPopover) toasts.setAttribute("popover", "manual");
+  function toast(msg) {
+    if (!toasts) return;
+    var x = el("div", "toast", msg);
+    toasts.appendChild(x);
+    try { if (toasts.showPopover) { if (toasts.matches(":popover-open")) toasts.hidePopover(); toasts.showPopover(); } } catch (e) { /* ignore */ }
+    setTimeout(function () { x.remove(); if (!toasts.children.length && toasts.hidePopover) { try { toasts.hidePopover(); } catch (e) { /* ignore */ } } }, 3100);
+  }
+  function copy(text) {
+    function old() {
+      try {
+        var a = el("textarea"); a.value = text; a.setAttribute("readonly", ""); a.style.position = "fixed"; a.style.opacity = "0";
+        (d.querySelector("dialog[open]") || body).appendChild(a); a.select();
+        var ok = d.execCommand("copy"); a.remove(); return ok;
+      } catch (e) { return false; }
+    }
+    return new Promise(function (ok) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { ok(true); }, function () { ok(old()); });
+        else ok(old());
+      } catch (e) { ok(old()); }
+    });
+  }
+
+  /* ---------------------------------------------------------------- quote list */
+  var Q = [], qd = $("qd"), dq = $("dq");
+  try { Q = JSON.parse(store.get("ws.quote") || "[]") || []; } catch (e) { Q = []; }
+  if (!Array.isArray(Q)) Q = [];
+  var qsubs = [];
+  function qsave() { store.set("ws.quote", JSON.stringify(Q)); qsubs.forEach(function (fn) { fn(); }); renderQuote(); }
+  function qfind(n) { for (var i = 0; i < Q.length; i++) if (Q[i].n === n) return i; return -1; }
+  function qmsg() {
+    var lines = [t("qHello")];
+    Q.forEach(function (x, i) { lines.push(t("qLine", { i: i + 1, cd: x.cd, en: x.en, q: x.q })); });
+    var note = $("qd-note") ? $("qd-note").value.trim() : "";
+    if (note) lines.push("", t("qNote") + ": " + note);
+    return lines.join("\n");
+  }
+  function qlink() { var a = $("qd-send"); if (a && WA) a.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(qmsg()); }
+  function qtyBox(val, onset) {
+    var w = el("div", "qty"), m = el("button", "", "\u2212"), p = el("button", "", "+"), i = el("input");
+    m.type = p.type = "button"; m.setAttribute("aria-label", "\u2212"); p.setAttribute("aria-label", "+");
+    i.type = "number"; i.min = "1"; i.max = "99999"; i.value = val; i.inputMode = "numeric"; i.setAttribute("aria-label", t("qtyL"));
+    function set(v) { v = Math.max(1, Math.min(99999, parseInt(v, 10) || 1)); i.value = v; onset(v); }
+    m.addEventListener("click", function () { set(+i.value - 1); });
+    p.addEventListener("click", function () { set(+i.value + 1); });
+    i.addEventListener("change", function () { set(i.value); });
+    w.appendChild(m); w.appendChild(i); w.appendChild(p);
+    return w;
+  }
+  function renderQuote() {
+    if (dq) {
+      var tot = Q.length;
+      dq.hidden = !tot;
+      $("dqn").textContent = num(tot);
+    }
+    if (!qd) return;
+    var ul = $("qd-list");
+    ul.textContent = "";
+    Q.forEach(function (x) {
+      var li = el("li"), im = el("img");
+      im.src = thumb(x.n); im.alt = ""; im.width = 60; im.height = 60; im.loading = "lazy";
+      li.appendChild(im);
+      var cd = el("span", "cd2", x.cd); cd.dir = "ltr";
+      li.appendChild(cd);
+      li.appendChild(qtyBox(x.q, function (v) { var k = qfind(x.n); if (k >= 0) { Q[k].q = v; store.set("ws.quote", JSON.stringify(Q)); qlink(); } }));
+      li.appendChild(el("span", "nm2", x.en));
+      var rm = el("button", "lnk rm", t("remove"));
+      rm.type = "button";
+      rm.addEventListener("click", function () { var k = qfind(x.n); if (k >= 0) { Q.splice(k, 1); qsave(); toast(t("removed")); } });
+      li.appendChild(rm);
+      ul.appendChild(li);
+    });
+    $("qd-empty").hidden = Q.length > 0;
+    ["qd-send", "qd-copy", "qd-clear"].forEach(function (id) { var b = $(id); if (b) b.classList.toggle("dis", !Q.length); });
+    $("qd-send").setAttribute("aria-disabled", Q.length ? "false" : "true");
+    qlink();
+  }
+  var quote = {
+    on: !!qd,
+    has: function (n) { return qfind(n) >= 0; },
+    add: function (it, q) {
+      var k = qfind(it.n);
+      q = Math.max(1, parseInt(q, 10) || 1);
+      if (k >= 0) { Q[k].q = q; qsave(); toast(t("updated")); }
+      else { Q.push({ n: it.n, cd: it.cd, en: it.en, q: q }); qsave(); toast(t("added")); }
+      if (dq && !reduce) { dq.classList.remove("bump"); void dq.offsetWidth; dq.classList.add("bump"); }
+    },
+    toggle: function (it) {
+      var k = qfind(it.n);
+      if (k >= 0) { Q.splice(k, 1); qsave(); toast(t("removed")); return false; }
+      quote.add(it, 1); return true;
+    },
+    qty: function (n) { var k = qfind(n); return k >= 0 ? Q[k].q : 0; },
+    onchange: function (fn) { qsubs.push(fn); }
+  };
+  if (qd) {
+    wireModal(qd, qd.querySelector(".qd-in"));
+    if (dq) dq.addEventListener("click", function () { renderQuote(); openModal(qd); });
+    $("qd-x").addEventListener("click", function () { closeModal(qd); });
+    $("qd-note").addEventListener("input", qlink);
+    $("qd-send").addEventListener("click", function (e) { if (!Q.length) e.preventDefault(); });
+    $("qd-copy").addEventListener("click", function () { if (Q.length) copy(qmsg()).then(function (ok) { toast(ok ? t("listCopied") : t("nocopy")); }); });
+    $("qd-clear").addEventListener("click", function () { if (!Q.length) return; Q = []; qsave(); toast(t("cleared")); });
+    window.addEventListener("storage", function (e) {
+      if (e.key !== "ws.quote") return;
+      try { Q = JSON.parse(e.newValue || "[]") || []; } catch (err) { Q = []; }
+      qsubs.forEach(function (fn) { fn(); }); renderQuote();
+    });
+  }
+
+  /* ---------------------------------------------------------------- header */
+  var hdr = $("hdr"), nav = $("nav"), mb = $("mbtn");
+  function menu(open) { if (!nav || !mb) return; nav.classList.toggle("open", open); mb.setAttribute("aria-expanded", open ? "true" : "false"); }
+  if (mb) mb.addEventListener("click", function () { menu(!nav.classList.contains("open")); });
+  if (nav) nav.addEventListener("click", function (e) { if (e.target.closest("a")) menu(false); });
+  d.addEventListener("click", function (e) { if (nav && nav.classList.contains("open") && !e.target.closest("#nav,#mbtn")) menu(false); });
+  var lastY = window.pageYOffset, ticking = false, tt = $("totop");
+  function onScroll() {
+    var y = window.pageYOffset;
+    root.classList.toggle("scrolled", y > 8);
+    if (PAGE === "catalogue") {                       /* more room for products: the header slides away while scrolling down */
+      var open = nav && nav.classList.contains("open");
+      if (y > 260 && y > lastY + 4 && !open) root.classList.add("hdr-up");
+      else if (y < lastY - 4 || y < 160) root.classList.remove("hdr-up");
+    }
+    if (tt) tt.classList.toggle("show", y > 700);
+    lastY = y;
+  }
+  window.addEventListener("scroll", function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () { ticking = false; onScroll(); });
+  }, { passive: true });
+  if (tt) tt.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); });
+  var lb = $("lang");
+  if (lb) lb.addEventListener("click", function () { setLang(lang === "ar" ? "en" : "ar", true); });
+
+  /* ---------------------------------------------------------------- search palette (home) / catalogue search box */
+  var pal = $("pal"), pq = $("pq"), pres = $("pres"), pst = $("pst"), pall = $("pall"), sel = -1, ptmr = 0;
+  function focusCatalogueSearch() {
+    var q = $("q");
+    if (!q) return false;
+    root.classList.remove("hdr-up");
+    var bar = $("bar");
+    if (bar && bar.getBoundingClientRect().top > window.innerHeight * 0.5) bar.scrollIntoView({ block: "start" });
+    q.focus({ preventScroll: true });
+    q.select();
+    return true;
+  }
+  function palRender() {
+    var v = pq.value, r = search(v, 8);
+    pres.textContent = ""; sel = -1;
+    if (!norm(v)) { pst.textContent = ""; pall.href = CATURL; $("pallt").textContent = t("palOpen"); return; }
+    pst.textContent = r.total ? (r.total === 1 ? t("palOne") : t("palCount", { n: num(r.total) })) : t("palNone");
+    pall.href = CATURL + "?q=" + encodeURIComponent(v);
+    $("pallt").textContent = r.total ? t("palAll", { n: num(r.total) }) : t("palOpen");
+    r.list.forEach(function (it, i) {
+      var li = el("li"), a = el("a"), im = el("img");
+      li.setAttribute("role", "none");
+      a.href = CATURL + "?item=" + it.n; a.id = "po" + i; a.setAttribute("role", "option"); a.setAttribute("aria-selected", "false");
+      im.src = thumb(it.n); im.alt = ""; im.width = 52; im.height = 52; im.loading = "lazy";
+      a.appendChild(im);
+      var cd = el("span", "cd2", it.cd); cd.dir = "ltr"; a.appendChild(cd);
+      a.appendChild(el("span", "nm2", it.en));
+      a.appendChild(el("span", "ct2", (lang === "ar" ? it.car : it.cen) + (it.lp ? " · " + t("lpBadge") : "")));
+      li.appendChild(a); pres.appendChild(li);
+    });
+  }
+  function palMove(k) {
+    var opts = pres.querySelectorAll("a");
+    if (!opts.length) return;
+    if (sel >= 0 && opts[sel]) opts[sel].setAttribute("aria-selected", "false");
+    sel = (sel + k + opts.length) % opts.length;
+    opts[sel].setAttribute("aria-selected", "true");
+    opts[sel].scrollIntoView({ block: "nearest" });
+    pq.setAttribute("aria-activedescendant", opts[sel].id);
+  }
+  function openPal(seed) {
+    if (!pal) return focusCatalogueSearch();
+    openModal(pal);
+    if (seed != null) pq.value = seed;
+    pq.focus(); pq.select();
+    if (!IDX) { pst.textContent = t("searching"); index().then(palRender, function () { pst.textContent = t("palNone"); }); }
+    else palRender();
+  }
+  if (pal) {
+    wireModal(pal, pal.querySelector(".pal-in"));
+    pq.addEventListener("input", function () { clearTimeout(ptmr); ptmr = setTimeout(function () { if (IDX) palRender(); else index().then(palRender); }, 90); });
+    pq.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { e.preventDefault(); closeModal(pal); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); palMove(1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); palMove(-1); }
+      else if (e.key === "Enter") {
+        e.preventDefault();
+        var opts = pres.querySelectorAll("a");
+        location.href = sel >= 0 && opts[sel] ? opts[sel].href : pall.href;
+      }
+    });
+  }
+  var sb = $("sbtn"), hs = $("hsearch");
+  if (sb) sb.addEventListener("click", function () { openPal(); });
+  if (hs) hs.addEventListener("click", function () { openPal(); });
+  d.addEventListener("keydown", function (e) {
+    var tag = (d.activeElement && d.activeElement.tagName) || "";
+    var typing = /^(INPUT|SELECT|TEXTAREA)$/.test(tag) || (d.activeElement && d.activeElement.isContentEditable);
+    if (((e.key === "k" || e.key === "K") && (e.ctrlKey || e.metaKey)) || (e.key === "/" && !typing && !d.querySelector("dialog[open]"))) {
+      e.preventDefault(); openPal();
+    } else if (e.key === "Escape" && nav && nav.classList.contains("open")) { menu(false); mb.focus(); }
+  });
+
+  /* ---------------------------------------------------------------- effects */
+  /* spotlight border on cards / tiles that follows the pointer */
+  if (fine && !reduce) {
+    var spotEl = null, sx = 0, sy = 0, sraf = 0;
+    d.addEventListener("pointermove", function (e) {
+      var c = e.target.closest && e.target.closest(".spot,.card");
+      if (!c) return;
+      spotEl = c; sx = e.clientX; sy = e.clientY;
+      if (sraf) return;
+      sraf = requestAnimationFrame(function () {
+        sraf = 0;
+        if (!spotEl) return;
+        var r = spotEl.getBoundingClientRect();
+        spotEl.style.setProperty("--mx", (sx - r.left) + "px");
+        spotEl.style.setProperty("--my", (sy - r.top) + "px");
+      });
+    }, { passive: true });
+    /* tilt (home category tiles) */
+    d.addEventListener("pointermove", function (e) {
+      var c = e.target.closest && e.target.closest(".tilt");
+      if (!c) return;
+      var r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+      c.style.setProperty("--ry", (px * 7).toFixed(2) + "deg");
+      c.style.setProperty("--rx", (-py * 7).toFixed(2) + "deg");
+    }, { passive: true });
+    d.addEventListener("pointerout", function (e) {
+      var c = e.target.closest && e.target.closest(".tilt");
+      if (c && !c.contains(e.relatedTarget)) { c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); }
+      var m = e.target.closest && e.target.closest(".mag");
+      if (m && !m.contains(e.relatedTarget)) { m.style.setProperty("--tx", "0px"); m.style.setProperty("--ty", "0px"); }
+    }, { passive: true });
+    /* magnetic buttons */
+    d.addEventListener("pointermove", function (e) {
+      var m = e.target.closest && e.target.closest(".mag");
+      if (!m) return;
+      var r = m.getBoundingClientRect();
+      m.style.setProperty("--tx", ((e.clientX - r.left - r.width / 2) * 0.18).toFixed(1) + "px");
+      m.style.setProperty("--ty", ((e.clientY - r.top - r.height / 2) * 0.28).toFixed(1) + "px");
+    }, { passive: true });
+  }
+  /* numbers count up once; moving parts pause off screen; reveal fallback */
+  if ("IntersectionObserver" in window) {
+    if (!reduce) {
+      var seen = new IntersectionObserver(function (list) {
+        list.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          seen.unobserve(en.target);
+          var e = en.target, n = +e.getAttribute("data-num"), t0 = 0;
+          function f(now) {
+            if (!t0) t0 = now;
+            var k = Math.min(1, (now - t0) / 1400);
+            e.textContent = num(Math.round(n * (1 - Math.pow(1 - k, 4))));
+            if (k < 1) requestAnimationFrame(f);
+          }
+          requestAnimationFrame(f);
+        });
+      }, { threshold: 0.5 });
+      d.querySelectorAll("[data-num]").forEach(function (e) { seen.observe(e); });
+    }
+    var vis = new IntersectionObserver(function (list) {
+      list.forEach(function (en) { en.target.classList.toggle("off", !en.isIntersecting); });
+    });
+    d.querySelectorAll(".hero,.tick,.contact,.phero").forEach(function (e) { vis.observe(e); });
+    var cssView = window.CSS && CSS.supports && CSS.supports("animation-timeline: view()");
+    if (!cssView && !reduce) {
+      root.classList.add("io");
+      var rv = new IntersectionObserver(function (list) {
+        list.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); rv.unobserve(en.target); } });
+      }, { rootMargin: "0px 0px -8% 0px" });
+      d.querySelectorAll(".rv,.road").forEach(function (e) { rv.observe(e); });
+    }
+  }
+
+  /* ---------------------------------------------------------------- start */
+  capture();
+  window.SITE = {
+    t: t, lang: function () { return lang; }, on: function (fn) { subs.push(fn); }, norm: norm, num: num, toast: toast, copy: copy,
+    quote: quote, wa: WA, kind: KIND, page: PAGE, root: ROOT, home: HOME, reduce: reduce, open: openModal, close: closeModal, wire: wireModal,
+    qtyBox: qtyBox, index: index, search: search, thumb: thumb, catUrl: CATURL, el: el
+  };
+  setLang(lang, false);
+  root.classList.remove("i18n");
+  onScroll();
+})();

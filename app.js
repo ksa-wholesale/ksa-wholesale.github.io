@@ -1,69 +1,80 @@
-/* Wholesale catalogue (IN STOCK lists): search, category filter, sort, Windows-style views, photo viewer,
-   pages of 50 / 100 / 200 products (v5: the product list comes from data.js, only one page is drawn at a time).
-   Works only on the page itself: no data is sent anywhere, nothing is loaded from other sites. */
+/* Wholesale catalogue page (v10 - a page of the Arwa Wholesale website): search, category chips, sort, 8 views, pages of
+   50 / 100 / 200, photo viewer (zoom, swipe, keyboard, Back closes it), quote list buttons, prices on the admin page.
+   The product list comes from data.js; only one page of cards is drawn at a time. Nothing is sent anywhere. */
 (function () {
   "use strict";
-  var d = document, root = d.documentElement, body = d.body;
+  var d = document, root = d.documentElement, body = d.body, S = window.SITE;
   var $ = function (id) { return d.getElementById(id); };
+  if (!S || !$("list")) return;
+  var t = S.t, norm = S.norm, fmt = S.num;
   var store = {
     get: function (k) { try { return localStorage.getItem("wc." + k); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem("wc." + k, v); } catch (e) { /* private mode */ } }
   };
-  var VIEWS = ["xl", "l", "m", "s", "list", "det", "tile", "cont"];
-  var SORTS = ["cat", "code-a", "code-d", "en-a", "en-d"];
+  var VIEWS = ["xl", "l", "m", "s", "list", "det", "tile", "cont"], SORTS = ["cat", "code-a", "code-d", "en-a", "en-d"];
   function pick(v, list, def) { return list.indexOf(v) >= 0 ? v : def; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
+  var main = d.querySelector("main"), bar = $("bar"), listEl = $("list"), none = $("none"), cnt = $("cnt"), pgTop = $("pg-top"), pgBot = $("pg-bot");
+  var P = main.getAttribute("data-p") || "";
+  var QUOTE = S.quote && S.quote.on;
+  var IC_PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 
-  /* search text: lower case, no accents / Arabic diacritics, one form of alef / ya / ta marbuta, Arabic digits -> 0-9 */
-  function norm(s) {
-    s = String(s || "").toLowerCase();
-    if (s.normalize) s = s.normalize("NFKD");
-    s = s.replace(/[̀-ًͯ-ٰٟـ]/g, "")
-      .replace(/[آأإٱ]/g, "ا").replace(/ى/g, "ي")
-      .replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
-      .replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x660); })
-      .replace(/[۰-۹]/g, function (c) { return String(c.charCodeAt(0) - 0x6f0); });
-    return s.replace(/[^0-9a-z؀-ۿ]+/g, " ").trim();
-  }
-
-  var main = d.querySelector("main"), bar = d.querySelector(".bar");
-  var listEl = $("list"), none = $("none"), cntEn = $("cnt-en"), cntAr = $("cnt-ar"), pgTop = $("pg-top"), pgBot = $("pg-bot");
-  var P = main.getAttribute("data-p") || "";            /* "../" on a salesman's page */
-
-  /* ---- the products (data.js) ---- */
-  var DATA = window.WC_DATA || { groups: [], items: [] }, GROUPS = DATA.groups;
-  /* v9: a low price item is [.., Low Price Items, w, h, its own category]: it sits in the Low Price section (g), its card
-     names its own category (g2), and that category's chip finds it too */
+  /* ---- the products ---- */
+  var DATA = window.WC_DATA || { groups: [], items: [] }, GROUPS = DATA.groups, LPG = GROUPS.length;
   var cards = DATA.items.map(function (r, i) {
     var g2 = r[6] || r[3], gn = GROUPS[g2 - 1] || ["", ""], gl = GROUPS[r[3] - 1] || ["", ""], fn = ("000" + r[0]).slice(-4) + ".webp";
     var c = { n: r[0], i: i, g: r[3], g2: g2, lp: !!r[6], cd: r[1], en: r[2], cen: gn[0], car: gn[1], w: r[4], h: r[5],
-      img: P + "i/" + fn, th: P + "t/" + fn, el: null, a: null, ok: true };
+      img: P + "i/" + fn, th: P + "t/" + fn, el: null, a: null };
     c.key = norm(c.cd + " " + c.cd.replace(/-/g, "") + " " + c.en + " " + c.cen + " " + c.car + (c.lp ? " " + gl[0] + " " + gl[1] : ""));
     return c;
   });
-  var byEl = new Map();
-  function esc(t) { return String(t).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
-  /* v8 prices: admin page only, after the password (admin.js hands them over); { n: [item no., price, unit, pcs] } */
+  var byN = {};
+  cards.forEach(function (c) { byN[c.n] = c; });
+  var byEl = new Map(), TOTAL = cards.length;
+  /* prices (admin page only, after the password): { n: [item no., price, unit, pcs] }; low price items need prices file v2 */
   var PR = null, PRV = 1;
-  /* v9: low price items show a price only from a prices file that has the low price lists (v2), never an older price */
   function priceOf(c) { var p = PR && PR[c.n]; if (c.lp && PRV < 2) return null; return p && p[0] === c.cd ? p : null; }
   function priceHtml(c) {
     var p = priceOf(c);
-    return p ? '<p class="pr" dir="ltr"><span class="pp"><b>' + esc(p[1]) + '</b> / ' + esc(p[2]) + '</span><span class="pq">PCS ' +
-      esc(p[3]) + '</span></p>' : "";
+    return p ? '<p class="pr" dir="ltr"><span class="pp"><b>' + esc(p[1]) + '</b> / ' + esc(p[2]) + '</span><span class="pq">PCS ' + esc(p[3]) + '</span></p>' : "";
   }
-  function cardEl(c) {                                   /* a card is made the first time its page is shown */
+  var terms = [];
+  function hl(text) {
+    var s = esc(text);
+    if (!terms.length) return s;
+    var ws = terms.filter(function (w) { return /^[0-9a-z]+$/.test(w) && w.length > 1; });
+    if (!ws.length) return s;
+    var re = new RegExp("(" + ws.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")", "ig");
+    return s.replace(re, "<mark>$1</mark>");
+  }
+  function qaState(c) {
+    if (!c.el || !QUOTE) return;
+    var b = c.el.querySelector(".qa"), on = S.quote.has(c.n);
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.setAttribute("aria-label", (on ? t("inList") : t("addShort")) + " " + c.cd);
+    b.title = on ? t("inList") : t("addShort");
+  }
+  function cardEl(c) {
     if (c.el) return c.el;
     var li = d.createElement("li");
-    li.className = "card"; li.setAttribute("data-n", c.n); li.setAttribute("data-g", c.g);
+    li.className = "card spot" + (c.lp ? " lp" : "");
+    li.setAttribute("data-n", c.n);
     li.innerHTML = '<a class="ph" href="' + esc(c.img) + '"><img src="' + esc(c.th) + '" width="' + c.w + '" height="' + c.h +
-      '" loading="lazy" decoding="async" alt="' + esc(c.cd + " " + c.en) + '"></a><div class="nm"><p class="cd">' + esc(c.cd) +
-      '</p><p class="en">' + esc(c.en) + '</p>' + priceHtml(c) + '<p class="ct"><span class="ce">' + esc(c.cen) + '</span><span class="sep"> \u00b7 </span>' +
-      '<span class="ca" lang="ar" dir="rtl">' + esc(c.car) + '</span></p></div>';
+      '" loading="lazy" decoding="async" alt="' + esc(c.cd + " " + c.en) + '"></a>' + (c.lp ? '<span class="lpb">' + esc(t("lpBadge")) + '</span>' : "") +
+      '<div class="nm"><p class="cd">' + esc(c.cd) + '</p><p class="en">' + esc(c.en) + '</p>' + priceHtml(c) +
+      '<p class="cc"><span class="le">' + esc(c.cen) + '</span><span class="la" lang="ar">' + esc(c.car) + '</span></p></div>' +
+      (QUOTE ? '<button type="button" class="qa" aria-pressed="false">' + IC_PLUS + '</button>' : "");
+    var img = li.querySelector("img");
+    if (img.complete && img.naturalWidth) li.classList.add("ld");
+    else {
+      img.addEventListener("load", function () { li.classList.add("ld"); }, { once: true });
+      img.addEventListener("error", function () { li.classList.add("ld"); }, { once: true });
+    }
     c.el = li; c.a = li.firstChild; byEl.set(li, c);
+    qaState(c);
     return li;
   }
-  var TOTAL = cards.length;
-  var fmt = function (n) { return n.toLocaleString("en-US"); };
 
   var col = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
   var CMP = {
@@ -72,108 +83,123 @@
     "en-a": function (a, b) { return col.compare(a.en, b.en) || col.compare(a.cd, b.cd); },
     "en-d": function (a, b) { return col.compare(b.en, a.en) || col.compare(a.cd, b.cd); }
   };
-
-  var st = { q: "", g: 0, sort: pick(store.get("sort2"), SORTS, "cat"), view: pick(store.get("view"), VIEWS, "l") };
-  var hm = /^#g(\d+)$/.exec(location.hash);
-  if (hm && GROUPS[+hm[1] - 1]) st.g = +hm[1];
+  var params = new URLSearchParams(location.search);
+  var st = { q: params.get("q") || "", g: 0, sort: pick(store.get("sort2"), SORTS, "cat"), view: pick(store.get("view"), VIEWS, "l") };
+  function hashG() { var m = /^#g(\d+)$/.exec(location.hash); return m && GROUPS[+m[1] - 1] ? +m[1] : 0; }
+  st.g = hashG();
   var PERS = [50, 100, 200], per = +(store.get("per") || 50), page = 1;
   if (PERS.indexOf(per) < 0) per = 50;
 
   /* ---- layout helpers ---- */
-  function barH() { return bar.offsetHeight; }
-  function setBarVar() { root.style.setProperty("--bar", barH() + "px"); }
-  function jump(y) {
-    root.style.scrollBehavior = "auto";
-    window.scrollTo(0, Math.max(0, y));
-    root.style.scrollBehavior = "";
+  function barH() { var r = bar.getBoundingClientRect(); return Math.max(0, r.bottom); }
+  function jump(y) { window.scrollTo({ top: Math.max(0, y), behavior: "auto" }); }
+  function listTop() { return listEl.getBoundingClientRect().top + window.pageYOffset; }
+  function toTopOfList() {
+    var y = d.querySelector(".lw2").getBoundingClientRect().top + window.pageYOffset - bar.offsetHeight - 4;
+    if (window.pageYOffset > y) { root.classList.remove("hdr-up"); jump(y - (parseFloat(getComputedStyle(root).getPropertyValue("--hh")) || 0)); }
   }
-  function mainTop() { return main.getBoundingClientRect().top + window.pageYOffset - barH() - 4; }
-  function toTopOfList() { var y = mainTop(); if (window.pageYOffset > y) jump(y); }
-  function scrollToCard(c) { jump(c.el.getBoundingClientRect().top + window.pageYOffset - barH() - 10); }
+  function scrollToCard(c) { jump(c.el.getBoundingClientRect().top + window.pageYOffset - barH() - 12); }
   function firstVisibleCard() {
     var top = barH(), from = (page - 1) * per, to = Math.min(seq.length, from + per);
     for (var k = from; k < to; k++) if (seq[k].el && seq[k].el.getBoundingClientRect().bottom > top) return seq[k];
     return null;
   }
+  /* smooth swap of the list (View Transitions API where supported) */
+  function swap(fn) {
+    if (!d.startViewTransition || S.reduce) { fn(); return; }
+    root.classList.add("vt-list");
+    var tr = d.startViewTransition(fn);
+    tr.finished.then(function () { root.classList.remove("vt-list"); }, function () { root.classList.remove("vt-list"); });
+  }
 
   /* ---- filter + sort + draw ---- */
-  var seq = [], counts = {};
+  var seq = [], counts = {}, quickNext = false;
   function pages() { return Math.max(1, Math.ceil(seq.length / per)); }
-  /* filter + sort the whole list, then show page 1 */
   function render() {
-    var terms = norm(st.q).split(" ").filter(Boolean);
+    terms = norm(st.q).split(" ").filter(Boolean);
     var list = st.sort === "cat" ? cards : cards.slice().sort(CMP[st.sort]);
     counts = {};
     seq = list.filter(function (c) {
       var ok = !st.g || c.g === st.g || c.g2 === st.g;
       for (var k = 0; ok && k < terms.length; k++) ok = c.key.indexOf(terms[k]) >= 0;
-      c.ok = ok;
       if (ok) counts[c.g] = (counts[c.g] || 0) + 1;
       return ok;
     });
     page = 1;
     draw();
   }
-  /* draw the current page only */
   function draw() {
+    if (!quickNext) listEl.classList.remove("quick");
+    quickNext = false;
     var np = pages();
     if (page > np) page = np;
     if (page < 1) page = 1;
-    var from = (page - 1) * per, part = seq.slice(from, from + per), frag = d.createDocumentFragment();
-    if (st.sort === "cat") {                             /* category headings inside the page */
+    var from = (page - 1) * per, part = seq.slice(from, from + per), frag = d.createDocumentFragment(), k = 0;
+    function add(ul, c) {
+      var li = cardEl(c);
+      li.style.setProperty("--i", String(Math.min(k++, 24)));
+      var en = li.querySelector(".en");
+      if (en) en.innerHTML = hl(c.en);
+      ul.appendChild(li);
+    }
+    if (st.sort === "cat") {
       var ul = null, g = -1;
       part.forEach(function (c) {
         if (c.g !== g) {
           g = c.g;
           var gn = GROUPS[g - 1] || ["", ""], sec = d.createElement("section");
-          sec.innerHTML = '<h2><span class="en">' + esc(gn[0]) + '</span><span class="ar" lang="ar" dir="rtl">' + esc(gn[1]) +
-            '</span><em>' + fmt(counts[g] || 0) + '</em></h2><ul class="grid"></ul>';
+          sec.className = "sec" + (g === LPG ? " lps" : "");
+          sec.innerHTML = '<h2><span class="le">' + esc(gn[0]) + '</span><span class="la" lang="ar">' + esc(gn[1]) + '</span><em>' + fmt(counts[g] || 0) + '</em></h2><ul class="grid"></ul>';
           ul = sec.lastChild;
           frag.appendChild(sec);
         }
-        ul.appendChild(cardEl(c));
+        add(ul, c);
       });
     } else {
       var flat = d.createElement("ul");
-      flat.className = "grid"; flat.id = "flat";
-      part.forEach(function (c) { flat.appendChild(cardEl(c)); });
+      flat.className = "grid";
+      part.forEach(function (c) { add(flat, c); });
       frag.appendChild(flat);
     }
     listEl.textContent = "";
     listEl.appendChild(frag);
-    var shown = seq.length;
-    none.hidden = shown > 0;
-    var range = shown ? fmt(from + 1) + "\u2013" + fmt(from + part.length) : "0";
-    if (shown === TOTAL) { cntEn.textContent = range + " of " + fmt(TOTAL) + " products"; cntAr.textContent = "\u2066" + range + "\u2069 من " + TOTAL + " منتج"; }
-    else { cntEn.textContent = range + " of " + fmt(shown) + " found (" + fmt(TOTAL) + " products)"; cntAr.textContent = "\u2066" + range + "\u2069 من " + shown + " نتيجة"; }
+    none.hidden = seq.length > 0;
+    countText();
     pager(pgTop, true);
     pager(pgBot, false);
   }
-  /* page buttons: Previous 1 ... 4 5 [6] 7 8 ... 99 Next  (phone: Previous  Page 6 of 99  Next) */
+  function countText() {
+    var shown = seq.length, from = (page - 1) * per, to = Math.min(shown, from + per);
+    if (!shown) { cnt.textContent = t("cnt0"); return; }
+    var a = "\u2066" + fmt(from + 1) + "\u2069", b = "\u2066" + fmt(to) + "\u2069";
+    cnt.textContent = shown === TOTAL ? t("cnt", { a: a, b: b, n: "\u2066" + fmt(TOTAL) + "\u2069" }) : t("cntF", { a: a, b: b, k: "\u2066" + fmt(shown) + "\u2069" });
+  }
   function pager(el, top) {
     var np = pages(), h = "";
     if (!seq.length) { el.innerHTML = ""; return; }
     if (top) {
-      h += '<div class="per" role="group" aria-label="Products per page"><span class="pl"><span>Per page</span><span lang="ar">لكل صفحة</span></span>';
+      h += '<div class="per" role="group" aria-label="' + esc(t("perPage")) + '"><span class="pl"><span>' + esc(t("perPage")) + '</span></span>';
       PERS.forEach(function (k) { h += '<button type="button" data-per="' + k + '" aria-pressed="' + (k === per) + '">' + k + '</button>'; });
       h += '</div>';
     }
     if (np > 1) {
       var b = function (v, label, cls, dis, aria) {
-        return '<button type="button" class="' + cls + '" data-pg="' + v + '"' + (dis ? " disabled" : "") + (aria ? ' aria-label="' + aria + '"' : "") +
+        return '<button type="button" class="' + cls + '" data-pg="' + v + '"' + (dis ? " disabled" : "") + (aria ? ' aria-label="' + esc(aria) + '"' : "") +
           (v === page ? ' aria-current="page"' : "") + '>' + label + '</button>';
       };
-      h += '<nav class="pnav" aria-label="Pages">' + b("prev", "\u2039 Prev", "prev", page <= 1, "Previous page");
+      var pv = '<svg viewBox="0 0 24 24" aria-hidden="true" class="arr" width="16" height="16"><path d="M15 6l-6 6 6 6"/></svg>';
+      var nx = '<svg viewBox="0 0 24 24" aria-hidden="true" class="arr" width="16" height="16"><path d="M9 6l6 6-6 6"/></svg>';
+      h += '<nav class="pnav" aria-label="Pages">' + b("prev", pv, "prev", page <= 1, t("prev"));
       var last = 0;
       for (var k = 1; k <= np; k++) {
         if (k === 1 || k === np || Math.abs(k - page) <= 2) {
           if (last && k - last > 1) h += '<span class="gap">\u2026</span>';
-          h += b(k, fmt(k), "num", false, "Page " + k);
+          h += b(k, fmt(k), "num", false, t("page") + " " + k);
           last = k;
         }
       }
       h += '<span class="pinfo" aria-hidden="true">' + fmt(page) + ' / ' + fmt(np) + '</span>';
-      h += b("next", "Next \u203a", "next", page >= np, "Next page") + '</nav>';
+      h += b("next", nx, "next", page >= np, t("next")) + '</nav>';
     }
     el.innerHTML = h;
   }
@@ -181,14 +207,13 @@
     var btn = e.target.closest("button");
     if (!btn || btn.disabled) return;
     var where = this, k = btn.getAttribute("data-per"), v = btn.getAttribute("data-pg"), again = k ? '[data-per="' + k + '"]' : '[data-pg="' + v + '"]';
-    if (k) {
-      var first = (page - 1) * per;                      /* keep the first product of this page on the new page */
-      per = +k; store.set("per", k);
-      page = Math.floor(first / per) + 1;
-    } else if (v === "prev") page--;
-    else if (v === "next") page++;
-    else page = +v;
-    draw();
+    swap(function () {
+      if (k) { var first = (page - 1) * per; per = +k; store.set("per", k); page = Math.floor(first / per) + 1; }
+      else if (v === "prev") page--;
+      else if (v === "next") page++;
+      else page = +v;
+      draw();
+    });
     toTopOfList();
     var f = where.querySelector(again + ":not(:disabled)");
     if (f) { try { f.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
@@ -196,57 +221,81 @@
   pgTop.addEventListener("click", onPager);
   pgBot.addEventListener("click", onPager);
 
-  /* ---- category chips (filter) ---- */
-  var chipsWrap = d.querySelector(".chips .wrap");
-  var allChip = d.createElement("a");
-  allChip.href = "#";
-  allChip.className = "all";
-  var s1 = d.createElement("span"); s1.textContent = "All";
-  var s2 = d.createElement("span"); s2.lang = "ar"; s2.textContent = "الكل";
-  allChip.appendChild(s1); allChip.appendChild(s2);
-  chipsWrap.insertBefore(allChip, chipsWrap.firstChild);
-  var chips = [].slice.call(chipsWrap.querySelectorAll("a"));
-  chips.forEach(function (a) { a.setAttribute("data-g", a === allChip ? "0" : a.getAttribute("href").slice(2)); });
+  /* ---- category chips ---- */
+  var chipsNav = d.querySelector(".chips"), chipsWrap = $("chips"), chips = [].slice.call(chipsWrap.querySelectorAll("a"));
   function markChips(center) {
     chips.forEach(function (a) {
       var on = +a.getAttribute("data-g") === st.g;
       a.classList.toggle("on", on);
       if (on) {
         a.setAttribute("aria-current", "true");
-        if (center) chipsWrap.scrollLeft = a.offsetLeft - (chipsWrap.clientWidth - a.offsetWidth) / 2;
+        if (center) {
+          var r = a.getBoundingClientRect(), w = chipsWrap.getBoundingClientRect();
+          chipsWrap.scrollLeft += (r.left + r.width / 2) - (w.left + w.width / 2);
+        }
       } else a.removeAttribute("aria-current");
     });
+  }
+  function chipEnds() {
+    var max = chipsWrap.scrollWidth - chipsWrap.clientWidth, x = Math.abs(chipsWrap.scrollLeft);
+    chipsNav.classList.toggle("more-s", x > 4);
+    chipsNav.classList.toggle("more-e", x < max - 4);
+  }
+  chipsWrap.addEventListener("scroll", chipEnds, { passive: true });
+  [].forEach.call(d.querySelectorAll(".cs"), function (b) {
+    b.addEventListener("click", function () {
+      var dir = b.classList.contains("cs-n") ? 1 : -1;
+      if (root.dir === "rtl") dir = -dir;
+      chipsWrap.scrollBy({ left: dir * chipsWrap.clientWidth * 0.7, behavior: S.reduce ? "auto" : "smooth" });
+    });
+  });
+  function setGroup(g, push) {
+    st.g = g;
+    try { history.replaceState(history.state, "", (location.search || location.pathname) + (g ? "#g" + g : "")); } catch (err) { /* ignore */ }
+    swap(function () { markChips(true); render(); });
+    toTopOfList();
   }
   chipsWrap.addEventListener("click", function (e) {
     var a = e.target.closest("a");
     if (!a) return;
     e.preventDefault();
-    st.g = +a.getAttribute("data-g");
-    try { history.replaceState(history.state, "", st.g ? "#g" + st.g : location.pathname + location.search); } catch (err) { /* ignore */ }
-    markChips(true); render(); toTopOfList();
+    setGroup(+a.getAttribute("data-g"));
   });
+  window.addEventListener("hashchange", function () { var g = hashG(); if (g !== st.g) { st.g = g; markChips(true); render(); toTopOfList(); } });
 
   /* ---- search ---- */
-  var q = $("q"), qx = $("qx"), tmr = 0;
-  function runSearch() { st.q = q.value; render(); toTopOfList(); }
-  q.addEventListener("input", function () {
-    qx.hidden = !q.value;
-    clearTimeout(tmr);
-    tmr = setTimeout(runSearch, 150);
-  });
+  var q = $("q"), qx = $("qx"), tmr = 0, utmr = 0;
+  function urlQ() {
+    clearTimeout(utmr);
+    utmr = setTimeout(function () {
+      var p = new URLSearchParams(location.search);
+      if (st.q) p.set("q", st.q); else p.delete("q");
+      p.delete("item");
+      var s = p.toString();
+      try { history.replaceState(history.state, "", location.pathname + (s ? "?" + s : "") + location.hash); } catch (err) { /* ignore */ }
+    }, 400);
+  }
+  function runSearch() { st.q = q.value; listEl.classList.add("quick"); quickNext = true; render(); toTopOfList(); urlQ(); }
+  q.value = st.q; qx.hidden = !st.q;
+  q.addEventListener("input", function () { qx.hidden = !q.value; clearTimeout(tmr); tmr = setTimeout(runSearch, 140); });
   q.addEventListener("keydown", function (e) {
     if (e.key === "Enter") { clearTimeout(tmr); runSearch(); q.blur(); }
     else if (e.key === "Escape" && q.value) { e.preventDefault(); q.value = ""; qx.hidden = true; runSearch(); }
   });
   qx.addEventListener("click", function () { q.value = ""; qx.hidden = true; runSearch(); q.focus(); });
   $("none-clear").addEventListener("click", function () {
-    q.value = ""; qx.hidden = true; st.q = ""; st.g = 0;
-    try { history.replaceState(history.state, "", location.pathname + location.search); } catch (err) { /* ignore */ }
+    q.value = ""; qx.hidden = true; st.q = ""; st.g = 0; urlQ();
+    try { history.replaceState(history.state, "", location.pathname); } catch (err) { /* ignore */ }
     markChips(true); render(); toTopOfList();
   });
 
-  /* ---- sort (menu + Details column headings) ---- */
+  /* ---- sort ---- */
   var sortSel = $("sort"), dhead = $("dhead");
+  function sortOptions() {
+    sortSel.textContent = "";
+    SORTS.forEach(function (k) { var o = d.createElement("option"); o.value = k; o.textContent = t("sort_" + k.replace("-", "_")); sortSel.appendChild(o); });
+    sortSel.value = st.sort;
+  }
   function markHead() {
     [].forEach.call(dhead.querySelectorAll("button[data-col]"), function (b) {
       var c = b.getAttribute("data-col"), dir = "";
@@ -255,10 +304,7 @@
       b.setAttribute("data-dir", dir);
     });
   }
-  function setSort(v) {
-    st.sort = v; sortSel.value = v; store.set("sort2", v);
-    markHead(); render(); toTopOfList();
-  }
+  function setSort(v) { st.sort = v; sortSel.value = v; store.set("sort2", v); markHead(); swap(render); toTopOfList(); }
   sortSel.addEventListener("change", function () { setSort(sortSel.value); });
   dhead.addEventListener("click", function (e) {
     var b = e.target.closest("button[data-col]");
@@ -267,28 +313,40 @@
     setSort(c === "cat" ? "cat" : (st.sort === c + "-a" ? c + "-d" : c + "-a"));
   });
 
-  /* ---- view menu (Windows-style) ---- */
-  var vbtn = $("vbtn"), vmenu = $("vmenu"), vicon = $("vicon");
+  /* ---- view menu (popover; positioned under its button) ---- */
+  var vbtn = $("vbtn"), vmenu = $("vmenu"), vicon = $("vicon"), POP = typeof vmenu.showPopover === "function";
   var vitems = [].slice.call(vmenu.querySelectorAll("button[data-view]"));
+  if (!POP) vmenu.removeAttribute("popover");
   function setView(v, keep) {
-    var anchor = keep && window.pageYOffset > mainTop() ? firstVisibleCard() : null;
-    st.view = v; body.setAttribute("data-view", v); store.set("view", v);
+    var anchor = keep && window.pageYOffset > listTop() - 200 ? firstVisibleCard() : null;
+    st.view = v; store.set("view", v);
+    if (keep) swap(function () { body.setAttribute("data-view", v); }); else body.setAttribute("data-view", v);
     vitems.forEach(function (b) { b.setAttribute("aria-checked", b.getAttribute("data-view") === v ? "true" : "false"); });
-    var src = vmenu.querySelector('button[data-view="' + v + '"] svg');
-    while (vicon.firstChild) vicon.removeChild(vicon.firstChild);
-    if (src) vicon.appendChild(src.cloneNode(true));
-    if (anchor) scrollToCard(anchor);
+    vicon.className = "vi vi-" + v;
+    if (anchor) requestAnimationFrame(function () { scrollToCard(anchor); });
   }
+  function place() {
+    var r = vbtn.getBoundingClientRect(), w = vmenu.offsetWidth || 250;
+    var left = root.dir === "rtl" ? r.left : r.right - w;
+    vmenu.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, left)) + "px";
+    vmenu.style.top = (r.bottom + 8) + "px";
+  }
+  function isOpen() { return POP ? vmenu.matches(":popover-open") : vmenu.classList.contains("open"); }
   function openMenu() {
-    vmenu.hidden = false; vbtn.setAttribute("aria-expanded", "true");
-    (vmenu.querySelector('button[data-view][aria-checked="true"]') || vitems[0]).focus();
+    place();
+    if (POP) vmenu.showPopover(); else vmenu.classList.add("open");
+    vbtn.setAttribute("aria-expanded", "true");
+    place();
+    (vmenu.querySelector('button[aria-checked="true"]') || vitems[0]).focus();
   }
   function closeMenu(focusBtn) {
-    if (vmenu.hidden) return;
-    vmenu.hidden = true; vbtn.setAttribute("aria-expanded", "false");
+    if (!isOpen()) return;
+    if (POP) vmenu.hidePopover(); else vmenu.classList.remove("open");
+    vbtn.setAttribute("aria-expanded", "false");
     if (focusBtn) vbtn.focus();
   }
-  vbtn.addEventListener("click", function () { if (vmenu.hidden) openMenu(); else closeMenu(false); });
+  if (POP) vmenu.addEventListener("toggle", function (e) { if (e.newState === "closed") vbtn.setAttribute("aria-expanded", "false"); });
+  vbtn.addEventListener("click", function () { if (isOpen()) closeMenu(false); else openMenu(); });
   vmenu.addEventListener("click", function (e) {
     var b = e.target.closest("button[data-view]");
     if (!b) return;
@@ -304,116 +362,180 @@
     else if (e.key === "Escape") { e.preventDefault(); closeMenu(true); }
     else if (e.key === "Tab") closeMenu(false);
   });
-  d.addEventListener("click", function (e) { if (!vmenu.hidden && !e.target.closest(".vw")) closeMenu(false); });
+  d.addEventListener("click", function (e) { if (!POP && isOpen() && !e.target.closest(".vw")) closeMenu(false); });
+  window.addEventListener("resize", function () { if (isOpen()) place(); chipEnds(); });
+  window.addEventListener("scroll", function () { if (isOpen()) closeMenu(false); }, { passive: true });
 
-  /* ---- photo viewer (large photo) ---- */
-  var lb = $("lb"), lbFig = $("lbfig"), lbImg = $("lbimg"), lbCd = $("lbcd"), lbEn = $("lben"), lbCt = $("lbct"),
-    lbN = $("lbn"), lbPrev = $("lbprev"), lbNext = $("lbnext"), lbClose = $("lbx"), lbWa = $("lbwa"), lbPr = $("lbpr");
-  var WA = lbWa ? lbWa.getAttribute("data-wa") : "";
-  var cur = -1, lastFocus = null, pushed = false;
+  /* ---- photo viewer (dialog) ---- */
+  var lb = $("lb"), lbFig = $("lbfig"), lbImg = $("lbimg"), lbCdT = $("lbcdt"), lbCd = $("lbcd"), lbEn = $("lben"), lbCt = $("lbct"), lbLp = $("lblp"),
+    lbN = $("lbn"), lbPrev = $("lbprev"), lbNext = $("lbnext"), lbClose = $("lbx"), lbWa = $("lbwa"), lbPr = $("lbpr"), lbAdd = $("lbadd"), lbQty = $("lbqty");
+  var cur = -1, pushed = false, zoomed = false;
+  function setZoom(on, x, y) {
+    zoomed = on;
+    lbFig.classList.toggle("zoom", on);
+    if (x != null) { lbFig.style.setProperty("--zx", x + "%"); lbFig.style.setProperty("--zy", y + "%"); }
+  }
+  function lbBtn() {
+    if (!lbAdd) return;
+    var c = seq[cur], inq = c && S.quote.has(c.n);
+    lbAdd.querySelector("span").textContent = inq ? t("inList") + " \u00b7 " + t("qtyL") + " " + S.quote.qty(c.n) : t("addQ");
+    lbAdd.classList.toggle("ghost", !!inq);
+    lbAdd.classList.toggle("hot", !inq);
+  }
   function showLB() {
     var c = seq[cur];
-    lbImg.src = c.img; lbImg.alt = c.cd + " " + c.en;
-    lbCd.textContent = c.cd; lbEn.textContent = c.en;
-    lbCt.textContent = c.cen + " · " + c.car;
-    if (lbPr) { var p = priceOf(c); lbPr.hidden = !p; lbPr.textContent = p ? p[1] + " / " + p[2] + "  ·  PCS " + p[3] : ""; }
+    setZoom(false);
+    lbImg.src = c.th;                                   /* the small photo is already loaded: show it at once, then the large one */
+    var big = new Image();
+    big.onload = function () { if (seq[cur] === c) lbImg.src = c.img; };
+    big.src = c.img;
+    lbImg.alt = c.cd + " " + c.en;
+    lbCdT.textContent = c.cd; lbEn.textContent = c.en;
+    lbCt.textContent = S.lang() === "ar" ? c.car : c.cen;
+    lbLp.hidden = !c.lp;
+    if (lbPr) { var p = priceOf(c); lbPr.hidden = !p; lbPr.textContent = p ? p[1] + " / " + p[2] + "  \u00b7  PCS " + p[3] : ""; }
     lbN.textContent = fmt(cur + 1) + " / " + fmt(seq.length);
     lbPrev.disabled = cur <= 0; lbNext.disabled = cur >= seq.length - 1;
-    /* v5: WhatsApp message names the item shown */
-    if (lbWa && WA) lbWa.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Hello, I am interested in item " + c.cd + " - " + c.en +
-      " (wholesale catalogue).\n\u0645\u0631\u062d\u0628\u0627\u060c \u0623\u0631\u063a\u0628 \u0641\u064a \u0627\u0644\u0635\u0646\u0641 \u0631\u0642\u0645 " + c.cd + " \u0645\u0646 \u0643\u062a\u0627\u0644\u0648\u062c \u0627\u0644\u062c\u0645\u0644\u0629.");
+    if (lbWa && S.wa) lbWa.href = "https://wa.me/" + S.wa + "?text=" + encodeURIComponent(t("waItem", { cd: c.cd, en: c.en }));
+    if (lbQty) lbQty.value = S.quote.qty(c.n) || 1;
+    lbBtn();
     [cur - 1, cur + 1].forEach(function (k) { if (seq[k]) (new Image()).src = seq[k].img; });
   }
   function openLB(c) {
     cur = seq.indexOf(c);
     if (cur < 0) return;
-    lastFocus = c.a;
-    showLB();
-    lb.hidden = false; root.classList.add("lbopen");
+    var im = c.el && c.el.querySelector(".ph img");
+    function go() {
+      if (im) im.style.viewTransitionName = "";
+      lbImg.style.viewTransitionName = "pv";
+      showLB();
+      S.open(lb);
+      lbClose.focus();
+    }
+    if (d.startViewTransition && !S.reduce && im && im.getBoundingClientRect().bottom > 0) {
+      im.style.viewTransitionName = "pv";
+      root.classList.add("vt-ok");
+      var tr = d.startViewTransition(go);
+      tr.finished.then(function () { lbImg.style.viewTransitionName = ""; }, function () { lbImg.style.viewTransitionName = ""; });
+    } else go();
     if (!pushed) { try { history.pushState({ lb: 1 }, ""); pushed = true; } catch (err) { /* ignore */ } }
-    lbClose.focus();
   }
   function closeLB(fromHistory) {
-    if (lb.hidden) return;
-    lb.hidden = true; root.classList.remove("lbopen");
+    if (!lb.open) return;
+    S.close(lb);
     if (pushed) { pushed = false; if (!fromHistory) history.back(); }
     var c = seq[cur];
     if (c) {
-      var want = Math.floor(cur / per) + 1;              /* the viewer may have moved on to another page */
+      var want = Math.floor(cur / per) + 1;
       if (want !== page) { page = want; draw(); }
-      var r = c.el.getBoundingClientRect();
-      if (r.top < barH() || r.bottom > window.innerHeight) scrollToCard(c);
-      lastFocus = c.a;
+      if (c.el) {
+        var r = c.el.getBoundingClientRect();
+        if (r.top < barH() || r.bottom > window.innerHeight) scrollToCard(c);
+        try { c.a.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+      }
     }
-    if (lastFocus) { try { lastFocus.focus({ preventScroll: true }); } catch (err) { lastFocus.focus(); } }
   }
   function step(k) { var n = cur + k; if (n < 0 || n >= seq.length) return; cur = n; showLB(); }
   window.addEventListener("popstate", function () { if (pushed) { pushed = false; closeLB(true); } });
-  main.addEventListener("click", function (e) {
-    var li = e.target.closest("li.card");
-    if (!li || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    openLB(byEl.get(li));
-  });
+  lb.addEventListener("cancel", function (e) { e.preventDefault(); closeLB(false); });
+  lb.addEventListener("click", function (e) { if (e.target === lb) closeLB(false); });
   lbClose.addEventListener("click", function () { closeLB(false); });
   lbPrev.addEventListener("click", function () { step(-1); });
   lbNext.addEventListener("click", function () { step(1); });
-  lb.addEventListener("click", function (e) { if (e.target === lb || e.target === lbFig) closeLB(false); });
-  var x0 = null, y0 = 0;
-  lbFig.addEventListener("pointerdown", function (e) { x0 = e.clientX; y0 = e.clientY; });
+  lbCd.addEventListener("click", function () { var c = seq[cur]; if (c) S.copy(c.cd).then(function (ok) { S.toast(ok ? t("copied") : t("nocopy")); }); });
+  if (lbAdd) {
+    lbAdd.addEventListener("click", function () { var c = seq[cur]; if (c) { S.quote.add(c, lbQty.value); lbBtn(); qaState(c); } });
+    [].forEach.call(lb.querySelectorAll(".lb-q .qty button"), function (b) {
+      b.addEventListener("click", function () { lbQty.value = Math.max(1, Math.min(99999, (parseInt(lbQty.value, 10) || 1) + (+b.getAttribute("data-d")))); });
+    });
+  }
+  /* photo: tap = zoom in / out (zoom follows the pointer), swipe = next / previous */
+  var x0 = null, y0 = 0, moved = false;
+  lbFig.addEventListener("pointerdown", function (e) { x0 = e.clientX; y0 = e.clientY; moved = false; });
+  lbFig.addEventListener("pointermove", function (e) {
+    if (x0 !== null && (Math.abs(e.clientX - x0) > 8 || Math.abs(e.clientY - y0) > 8)) moved = true;
+    if (zoomed) {
+      var r = lbFig.getBoundingClientRect();
+      lbFig.style.setProperty("--zx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
+      lbFig.style.setProperty("--zy", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+    }
+  });
   lbFig.addEventListener("pointercancel", function () { x0 = null; });
   lbFig.addEventListener("pointerup", function (e) {
     if (x0 === null) return;
     var dx = e.clientX - x0, dy = e.clientY - y0;
     x0 = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+    if (!zoomed && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { step((dx < 0) === (root.dir !== "rtl") ? 1 : -1); return; }
+    if (!moved) {
+      var r = lbFig.getBoundingClientRect();
+      setZoom(!zoomed, ((e.clientX - r.left) / r.width * 100).toFixed(1), ((e.clientY - r.top) / r.height * 100).toFixed(1));
+    }
   });
+
+  /* ---- cards: open the viewer / quote button ---- */
+  main.addEventListener("click", function (e) {
+    var li = e.target.closest("li.card");
+    if (!li) return;
+    var c = byEl.get(li);
+    if (e.target.closest(".qa")) {
+      e.preventDefault();
+      S.quote.toggle(c);
+      qaState(c);
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openLB(c);
+  });
+  if (QUOTE) S.quote.onchange(function () { cards.forEach(function (c) { if (c.el) qaState(c); }); if (lb.open) lbBtn(); });
 
   /* ---- keyboard ---- */
   d.addEventListener("keydown", function (e) {
-    if (!lb.hidden) {
-      if (e.key === "Escape") { e.preventDefault(); closeLB(false); }
-      else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
-      else if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
-      else if (e.key === "Tab") {
-        var f = [lbClose, lbPrev, lbNext, lbWa].filter(function (b) { return b && !b.disabled; });
-        var i = f.indexOf(d.activeElement);
-        e.preventDefault();
-        f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
-      }
-      return;
-    }
-    var tag = (d.activeElement && d.activeElement.tagName) || "";
-    if (e.key === "/" && !/^(INPUT|SELECT|TEXTAREA)$/.test(tag)) { e.preventDefault(); q.focus(); }
+    if (!lb.open) return;
+    var rtl = root.dir === "rtl";
+    if (e.key === "ArrowLeft") { e.preventDefault(); step(rtl ? 1 : -1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); step(rtl ? -1 : 1); }
   });
 
-  /* ---- back to top ---- */
-  var tt = $("totop"), ticking = false;
-  window.addEventListener("scroll", function () {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(function () { ticking = false; tt.classList.toggle("show", window.pageYOffset > 900); });
-  }, { passive: true });
-  tt.addEventListener("click", function () { window.scrollTo(0, 0); });
+  /* ---- language: words drawn by this script ---- */
+  S.on(function () {
+    sortOptions();
+    cards.forEach(function (c) { if (c.el) { var b = c.el.querySelector(".lpb"); if (b) b.textContent = t("lpBadge"); qaState(c); } });
+    countText(); pager(pgTop, true); pager(pgBot, false);
+    if (lb.open && seq[cur]) showLB();
+    chipEnds();
+  });
 
-  /* ---- prices (admin page): admin.js calls this after the right password; the cards are made again with the price ---- */
+  /* ---- prices (admin page) ---- */
   window.WC_PRICES_SET = function (map, v) {
     PR = map || null; PRV = +v || 1;
     cards.forEach(function (c) { if (c.el) { byEl.delete(c.el); c.el = null; c.a = null; } });
     body.classList.toggle("pon", !!PR);
     draw();
-    if (!lb.hidden && seq[cur]) showLB();
+    if (lb.open && seq[cur]) showLB();
+  };
+  /* for the header search palette and links like ?item=123 */
+  window.WC_OPEN = function (n) {
+    var c = byN[n];
+    if (!c) return;
+    if (seq.indexOf(c) < 0) { st.q = ""; q.value = ""; qx.hidden = true; st.g = 0; markChips(false); render(); }
+    var k = seq.indexOf(c);
+    page = Math.floor(k / per) + 1;
+    draw();
+    openLB(c);
   };
 
   /* ---- start ---- */
-  /* the viewer adds a history step (Back closes it); the browser must not jump back to an old scroll spot when it goes */
   try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (err) { /* ignore */ }
-  root.classList.add("js");
-  window.addEventListener("resize", setBarVar);
+  sortOptions();
   setView(st.view, false);
-  sortSel.value = st.sort;
   markHead();
   markChips(true);
   render();
-  setBarVar();
+  chipEnds();
+  var item = +params.get("item");
+  if (item && byN[item]) {
+    try { history.replaceState(null, "", location.pathname + location.hash); } catch (err) { /* ignore */ }
+    setTimeout(function () { window.WC_OPEN(item); }, 60);
+  }
 })();
