@@ -1,7 +1,8 @@
 /* Arwa Wholesale website + Wholesale Catalogue (v10): shared shell for every page.
    Language (English / Arabic, saved), header (shrink, hide on scroll down in the catalogue, phone menu), search palette,
-   quote list (saved in this browser, sent on WhatsApp), toasts, effects (spotlight, tilt, magnetic buttons, counters,
-   word reveal, scroll reveal fallback), back to top. Nothing is sent anywhere: WhatsApp opens only when the visitor taps it. */
+   quote list (saved in this browser), toasts, effects (spotlight, tilt, magnetic buttons, counters, word reveal, scroll reveal
+   fallback), back to top. 21 Dec 2026: on a salesman's pages (body data-sm) "Send Request" sends the quote list / enquiry form
+   to erppluss (CRM Lead + Opportunity for that salesman), only when the visitor taps it; WhatsApp stays as the second way. */
 (function () {
   "use strict";
   var d = document, root = d.documentElement, body = d.body;
@@ -34,7 +35,13 @@
       waItem: "Hello, I am interested in item {cd} – {en} (wholesale catalogue).",
       searching: "Loading products…", palNone: "No products found. Try another word or an item number.",
       palCount: "{n} Matches", palOne: "1 Match", palAll: "See All {n} Results in the Catalogue", palOpen: "Open the Full Catalogue",
-      lpBadge: "Low Price", of: "of"
+      lpBadge: "Low Price", of: "of",
+      sending: "Sending…", sentT: "Request Sent",
+      sentMsg: "Thank you. Your request {ref} has reached our sales team. We will call you to confirm availability and prices.",
+      already: "This request has been sent to our sales team. Change the list or your details to send a new one.",
+      need: "Please fill in: {f}", badPhone: "Please enter a valid mobile number.",
+      fail: "Could not send right now. Please send it on WhatsApp instead.",
+      mN: "Name", mS: "Store or company", mC: "City"
     },
     ar: {
       skip: "تخطَّ إلى المحتوى", brand: "أروى", tag: "مورّد بالجملة", nBrand: "كتالوج الجملة", nTag: "مجموعة المنتجات", nAdmin: "الإدارة · الأسعار",
@@ -45,7 +52,7 @@
       fPages: "الصفحات", fContact: "التواصل", fCo: "المؤسسة", crL: "السجل التجاري", vatL: "الرقم الضريبي",
       cr: "© 2026 مؤسسة أروى عبدالله محمد الربع للتجارة", fTax: "فاتورة ضريبية مع كل طلب", addr: "3926 زهر اللؤلؤ، حي الريان، الرياض 14212",
       /* catalogue */
-      catH: "كتالوج الجملة", catSub: "كل منتج بصورته ورقمه واسمه. أضف الأصناف إلى قائمة عرض السعر وأرسلها إلينا عبر واتساب.",
+      catH: "كتالوج الجملة", catSub: "كل منتج بصورته ورقمه واسمه. أضف الأصناف إلى قائمة عرض السعر وأرسلها إلينا.",
       prods: "منتج", products: "منتج", cats: "فئة", lpShort: "سعر منخفض", found: "نتيجة",
       qph: "ابحث بالاسم أو رقم الصنف", sort: "ترتيب", view: "عرض", viewH: "طريقة العرض", all: "الكل",
       v_xl: "رموز كبيرة جدًا", v_l: "رموز كبيرة", v_m: "رموز متوسطة", v_s: "رموز صغيرة", v_list: "قائمة", v_det: "تفاصيل", v_tile: "تجانب", v_cont: "المحتوى",
@@ -58,8 +65,14 @@
       added: "تمت الإضافة إلى قائمتك", updated: "تم تحديث الكمية", removed: "تم الحذف من قائمتك", copied: "تم نسخ رقم الصنف",
       listCopied: "تم نسخ القائمة", nocopy: "تعذّر النسخ هنا", cleared: "تم مسح القائمة",
       inList: "في قائمتك", addShort: "أضف إلى قائمة عرض السعر", remove: "حذف", qtyL: "الكمية",
-      qList: "قائمة عرض السعر", qdH: "قائمة عرض السعر", qdSub: "حدّد كمية كل صنف وأرسل القائمة إلينا عبر واتساب. نؤكد التوفر ونرد عليك بعرض سعر.",
-      qdEmpty: "قائمتك فارغة. اضغط + على أي منتج لإضافته.", qdNote: "ملاحظات (اختياري)", qdSend: "أرسل عبر واتساب", qdCopy: "انسخ القائمة", qdClear: "امسح القائمة",
+      qList: "قائمة عرض السعر", qdH: "قائمة عرض السعر", qdSub: "حدّد كمية كل صنف، وأضف بياناتك وأرسل الطلب. نؤكد التوفر ونرد عليك بعرض سعر.",
+      qdEmpty: "قائمتك فارغة. اضغط + على أي منتج لإضافته.", qdNote: "ملاحظات (اختياري)", qdSend: "أرسل عبر واتساب", qdCopy: "انسخ القائمة", qdClear: "امسح القائمة", qdReq: "أرسل الطلب", fp: "الجوال (واتساب)",
+      sending: "جارٍ الإرسال…", sentT: "تم إرسال الطلب",
+      sentMsg: "شكرًا لك. وصل طلبك {ref} إلى فريق المبيعات، وسنتصل بك لتأكيد التوفر والأسعار.",
+      already: "تم إرسال هذا الطلب إلى فريق المبيعات. عدّل القائمة أو بياناتك لإرسال طلب جديد.",
+      need: "يرجى تعبئة: {f}", badPhone: "يرجى إدخال رقم جوال صحيح.",
+      fail: "تعذّر الإرسال الآن. يرجى إرساله عبر واتساب.",
+      mN: "الاسم", mS: "المتجر أو الشركة", mC: "المدينة",
       qHello: "مرحبًا، أرغب في عرض سعر بالجملة لهذه الأصناف:", qLine: "{i}. {cd} – {en} – الكمية: {q} {u}", qNote: "ملاحظات",
       uomL: "الوحدة", u_ctn: "كرتون", u_pcs: "حبة", u_ctnN: "كرتون", u_pcsN: "حبة",
       waItem: "مرحبًا، أرغب في الصنف رقم {cd} – {en} من كتالوج الجملة.",
@@ -78,7 +91,7 @@
       w1: "سوبرماركت", w2: "محلات التجزئة", w3: "المتاجر الإلكترونية", w4: "الموزعون",
       eb3: "من نحن", ah: "مؤسسة تجارية سعودية مسجلة", ap: "نورّد للمحلات والسوبرماركت والمتاجر الإلكترونية في جميع مناطق المملكة من مكتبنا في حي الريان بالرياض.",
       k1: "السجل التجاري", k2: "الرقم الضريبي", k3: "العنوان",
-      eb4: "تواصل معنا", th: "أخبرنا بما تحتاجه", tp: "املأ النموذج وأرسله إلينا عبر واتساب، أو راسلنا بالبريد الإلكتروني.",
+      eb4: "تواصل معنا", th: "أخبرنا بما تحتاجه", tp: "أرسل لنا بياناتك وما تحتاجه، وسيتصل بك فريق المبيعات. ويمكنك أيضًا التواصل معنا عبر واتساب أو البريد الإلكتروني.",
       leadP: "{n} منتج في {c} فئة، متاحة للطلب. اختر الأصناف والكميات التي تحتاجها، ونرد عليك بعرض سعر ونوصل الطلب كاملًا إلى محلك.",
       wpP: "اختر الأصناف والكميات التي تحتاجها، ويرد عليك فريق المبيعات بعرض سعر.",
       catSubP: "كل منتج بصورته ورقمه واسمه. افتح أي منتج لتراه بالحجم الكامل.",
@@ -241,6 +254,41 @@
     });
   }
 
+  /* ---------------------------------------------------------------- requests to our sales team (a salesman's pages only)
+     erppluss saves each request in the CRM (Lead + Opportunity for the salesman of this page). */
+  var SM = body.getAttribute("data-sm") || "";
+  var API = "https://erppluss.com/api/method/arwa_wholesale_request";
+  /* campaign of an ad or e-mail link: ?src=<erppluss Campaign> or ?utm_campaign=<...>, kept 30 days in this browser */
+  var SRC = (function () {
+    var p = "";
+    try { var u = new URLSearchParams(location.search); p = (u.get("src") || u.get("utm_campaign") || "").toLowerCase(); } catch (e) { p = ""; }
+    if (/^[a-z0-9_-]{1,20}$/.test(p)) { store.set("ws.src", JSON.stringify({ v: p, t: Date.now() })); return p; }
+    try { var o = JSON.parse(store.get("ws.src") || "null"); return o && o.v && Date.now() - o.t < 30 * 864e5 ? o.v : ""; } catch (e) { return ""; }
+  })();
+  var ME = ["name", "org", "city", "phone"], ME_L = { name: "fn", org: "fs", city: "fc", phone: "fp" };
+  function me() { try { var o = JSON.parse(store.get("ws.me") || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
+  function meSave(o) { var m = me(); ME.forEach(function (k) { if (o[k] != null) m[k] = String(o[k]).slice(0, 140); }); store.set("ws.me", JSON.stringify(m)); }
+  /* Arabic-Indic and Persian digits typed on a phone keyboard -> 0-9 */
+  function ascii(v) { return String(v || "").replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x660); }).replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x6F0); }); }
+  /* f = {name, org, city, phone, notes, web}: a promise of {ok: 1, ref} or {ok: 0, err: "name" | "org" | "city" | "phone" | "net"} */
+  function send(kind, f, items) {
+    for (var i = 0; i < ME.length; i++) if (String(f[ME[i]] || "").trim().length < 2) return Promise.resolve({ ok: 0, err: ME[i] });
+    var n = ascii(f.phone).replace(/\D/g, "").length;
+    if (n < 9 || n > 15) return Promise.resolve({ ok: 0, err: "phone" });
+    if (!SM || !window.fetch || !window.URLSearchParams) return Promise.resolve({ ok: 0, err: "net" });
+    var b = new URLSearchParams();
+    b.set("sm", SM); b.set("kind", kind); b.set("lang", lang); b.set("src", SRC);
+    ME.concat(["notes"]).forEach(function (k) { b.set(k, String(k === "phone" ? ascii(f[k]) : f[k] || "").trim()); });
+    b.set("website", f.web || "");
+    b.set("items", JSON.stringify(items || []));
+    var ctl = window.AbortController ? new AbortController() : null, tm = ctl ? setTimeout(function () { ctl.abort(); }, 20000) : 0;
+    return fetch(API, { method: "POST", body: b, credentials: "omit", signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { var m = j && j.message; return m && m.ok ? m : { ok: 0, err: (m && m.err) || "net" }; },
+            function () { return { ok: 0, err: "net" }; })
+      .then(function (m) { clearTimeout(tm); return m; });
+  }
+
   /* ---------------------------------------------------------------- quote list */
   var Q = [], qd = $("qd"), dq = $("dq");
   try { Q = JSON.parse(store.get("ws.quote") || "[]") || []; } catch (e) { Q = []; }
@@ -253,9 +301,34 @@
     Q.forEach(function (x, i) { lines.push(t("qLine", { i: i + 1, cd: x.cd, en: x.en, q: x.q, u: uWord(x.u, x.q) })); });
     var note = $("qd-note") ? $("qd-note").value.trim() : "";
     if (note) lines.push("", t("qNote") + ": " + note);
+    var who = [["name", "mN"], ["org", "mS"], ["city", "mC"]].map(function (k) { var v = qfields()[k[0]]; return v ? t(k[1]) + ": " + v : ""; })
+      .filter(function (v) { return v; });
+    if (who.length) lines.push("", who.join("\n"));
     return lines.join("\n");
   }
-  function qlink() { var a = $("qd-send"); if (a && WA) a.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(qmsg()); }
+  function qlink() { var a = $("qd-send"); if (a && WA) a.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(qmsg()); qstate(); }
+  /* the visitor's details in the quote list, and the state of "Send Request" (a list sent once cannot be sent twice by mistake) */
+  var QF = { name: "qd-name", org: "qd-org", city: "qd-city", phone: "qd-phone" }, qbusy = false, qst = null;
+  function qfields() { var o = {}; ME.forEach(function (k) { var i = $(QF[k]); o[k] = i ? i.value.trim() : ""; }); return o; }
+  function qsig() { return JSON.stringify([qfields(), $("qd-note") ? $("qd-note").value.trim() : "", Q.map(function (x) { return [x.cd, +x.q, uOf(x.u)]; })]); }
+  function qdraw() {
+    var p = $("qd-msg");
+    if (!p) return;
+    p.textContent = qst ? t(qst.k, { f: qst.f ? t(qst.f) : "", ref: qst.ref ? "\u2066" + qst.ref + "\u2069" : "" }) : "";
+    p.className = "qd-msg" + (qst && qst.c ? " " + qst.c : "");
+  }
+  function qstat(k, o) { qst = k ? { k: k, f: o && o.f, ref: o && o.ref, c: (o && o.c) || "" } : null; qdraw(); }
+  function qstate() {
+    var b = $("qd-req");
+    if (!b) return;
+    var sent = Q.length > 0 && store.get("ws.sent") === qsig(), off = !Q.length || sent || qbusy;
+    b.classList.toggle("dis", off);
+    b.setAttribute("aria-disabled", off ? "true" : "false");
+    if (!sent && qst && (qst.k === "sentMsg" || qst.k === "already")) qstat(null);
+    else if (sent && !qst) qstat("already", { c: "ok" });
+    qdraw();
+  }
+  function nudge(a) { if (!a) return; a.classList.remove("nudge"); void a.offsetWidth; a.classList.add("nudge"); }
   /* unit of each quote line: carton (default, wholesale) or piece */
   var UNITS = ["ctn", "pcs"];
   function uOf(u) { return u === "pcs" ? "pcs" : "ctn"; }
@@ -340,12 +413,37 @@
   };
   if (qd) {
     wireModal(qd, qd.querySelector(".qd-in"));
-    if (dq) dq.addEventListener("click", function () { renderQuote(); openModal(qd); });
+    var m0 = me();
+    function fillMe() { var m = me(); ME.forEach(function (k) { var i = $(QF[k]); if (i && !i.value && m[k]) i.value = m[k]; }); }
+    ME.forEach(function (k) {
+      var i = $(QF[k]);
+      if (!i) return;
+      if (m0[k]) i.value = m0[k];
+      i.addEventListener("input", function () { i.classList.remove("bad"); var o = {}; o[k] = i.value; meSave(o); qlink(); });
+    });
+    if (dq) dq.addEventListener("click", function () { fillMe(); renderQuote(); openModal(qd); });
     $("qd-x").addEventListener("click", function () { closeModal(qd); });
-    $("qd-note").addEventListener("input", qlink);
+    var nt = store.get("ws.qnote");                   /* the notes are kept with the list */
+    if (nt) $("qd-note").value = nt;
+    $("qd-note").addEventListener("input", function () { store.set("ws.qnote", $("qd-note").value); qlink(); });
+    var rq = $("qd-req");
+    if (rq) rq.addEventListener("click", function () {
+      if (!Q.length || qbusy || rq.classList.contains("dis")) return;
+      var f = qfields(), sig = qsig();
+      f.notes = $("qd-note").value.trim();
+      f.web = $("qd-web") ? $("qd-web").value : "";
+      qbusy = true; qstate(); qstat("sending");
+      send("quote", f, Q.map(function (x) { return { c: x.cd, q: +x.q, u: uOf(x.u) }; })).then(function (r) {
+        qbusy = false;
+        if (r.ok) { store.set("ws.sent", sig); qstat("sentMsg", { ref: r.ref, c: "ok" }); toast(t("sentT")); }
+        else if (QF[r.err]) { var i = $(QF[r.err]); i.classList.add("bad"); i.focus(); qstat(r.err === "phone" ? "badPhone" : "need", { f: ME_L[r.err], c: "bad" }); }
+        else { qstat("fail", { c: "bad" }); nudge($("qd-send")); }
+        qstate();
+      });
+    });
     $("qd-send").addEventListener("click", function (e) { if (!Q.length) e.preventDefault(); });
     $("qd-copy").addEventListener("click", function () { if (Q.length) copy(qmsg()).then(function (ok) { toast(ok ? t("listCopied") : t("nocopy")); }); });
-    $("qd-clear").addEventListener("click", function () { if (!Q.length) return; Q = []; qsave(); toast(t("cleared")); });
+    $("qd-clear").addEventListener("click", function () { if (!Q.length) return; Q = []; $("qd-note").value = ""; store.set("ws.qnote", ""); qsave(); toast(t("cleared")); });
     window.addEventListener("storage", function (e) {
       if (e.key !== "ws.quote") return;
       try { Q = JSON.parse(e.newValue || "[]") || []; } catch (err) { Q = []; }
@@ -531,7 +629,8 @@
   window.SITE = {
     t: t, lang: function () { return lang; }, on: function (fn) { subs.push(fn); }, norm: norm, num: num, toast: toast, copy: copy,
     quote: quote, wa: WA, kind: KIND, page: PAGE, root: ROOT, home: HOME, reduce: reduce, open: openModal, close: closeModal, wire: wireModal,
-    qtyBox: qtyBox, uomBox: uomBox, index: index, search: search, thumb: thumb, catUrl: CATURL, el: el
+    qtyBox: qtyBox, uomBox: uomBox, index: index, search: search, thumb: thumb, catUrl: CATURL, el: el,
+    send: send, me: me, meSave: meSave, store: store, nudge: nudge
   };
   setLang(lang, false);
   root.classList.remove("i18n");

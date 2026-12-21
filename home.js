@@ -1,5 +1,5 @@
 /* Arwa Wholesale website - home page: product wall, category ticker and tiles, product search, low price rail,
-   ordering steps, FAQ and the WhatsApp enquiry form. Photos are the catalogue's own (../t/NNNN.webp). */
+   ordering steps, FAQ and the enquiry form (Send Request -> our sales team in erppluss; WhatsApp as the second way). Photos are the catalogue's own (../t/NNNN.webp). */
 (function () {
   "use strict";
   var d = document, root = d.documentElement, S = window.SITE, WS = window.WS;
@@ -38,12 +38,12 @@
       waLow: "Hello, please send me the price list for the low price items.", rail: "Low Price Items",
       road: [
         ["Choose Your Items", "Browse the catalogue and add items to your quote list, or note the item numbers."],
-        ["Send Us Your List", "On WhatsApp or by e-mail, with the quantity of each item."],
+        ["Send Us Your List", "Send your quote list from the website, on WhatsApp or by e-mail, with the quantity of each item."],
         ["Get Your Quotation", "We confirm availability and the price of each item, with the total including VAT."],
         ["Confirm and Receive", "We deliver the whole order to your shop."]
       ],
       faq: [
-        ["How Do I Order Wholesale?", "Add items to your quote list in the catalogue and send it on WhatsApp, or send us the item numbers and quantities by e-mail. We reply with a quotation, and deliver once you confirm."],
+        ["How Do I Order Wholesale?", "Add items to your quote list in the catalogue, add your details and tap Send Request. You can also send the list on WhatsApp, or the item numbers and quantities by e-mail. We reply with a quotation, and deliver once you confirm."],
         ["Why Are There No Prices on the Website?", "Prices depend on the items and quantities, so we send the current prices with each quotation."],
         ["Is Every Item Available?", "Availability changes from week to week, so we confirm availability and the price of each item in your quotation."],
         ["Do You Deliver Outside Riyadh?", "Yes. We deliver to all regions of Saudi Arabia."],
@@ -67,12 +67,12 @@
       waLow: "مرحبًا، أرجو إرسال قائمة أسعار الأصناف ذات الأسعار المنخفضة.", rail: "أصناف بأسعار منخفضة",
       road: [
         ["اختر أصنافك", "تصفّح الكتالوج وأضف الأصناف إلى قائمة عرض السعر، أو سجّل أرقام الأصناف."],
-        ["أرسل لنا قائمتك", "عبر واتساب أو البريد الإلكتروني، مع كمية كل صنف."],
+        ["أرسل لنا قائمتك", "أرسل قائمة عرض السعر من الموقع، أو عبر واتساب أو البريد الإلكتروني، مع كمية كل صنف."],
         ["استلم عرض السعر", "نؤكد توفر كل صنف وسعره، مع الإجمالي شامل ضريبة القيمة المضافة."],
         ["أكّد واستلم", "نوصل طلبك كاملًا إلى محلك."]
       ],
       faq: [
-        ["كيف أطلب بالجملة؟", "أضف الأصناف إلى قائمة عرض السعر في الكتالوج وأرسلها عبر واتساب، أو أرسل لنا أرقام الأصناف والكميات بالبريد الإلكتروني. نرد عليك بعرض سعر، ونوصل الطلب بعد تأكيدك."],
+        ["كيف أطلب بالجملة؟", "أضف الأصناف إلى قائمة عرض السعر في الكتالوج، وأدخل بياناتك واضغط «أرسل الطلب». ويمكنك أيضًا إرسال القائمة عبر واتساب، أو أرقام الأصناف والكميات بالبريد الإلكتروني. نرد عليك بعرض سعر، ونوصل الطلب بعد تأكيدك."],
         ["لماذا لا تظهر الأسعار في الموقع؟", "تعتمد الأسعار على الأصناف والكميات، لذلك نرسل الأسعار الحالية مع كل عرض سعر."],
         ["هل كل الأصناف متوفرة؟", "يتغير التوفر من أسبوع لآخر، لذلك نؤكد توفر كل صنف وسعره في عرض السعر."],
         ["هل توصلون خارج الرياض؟", "نعم، نوصل إلى جميع مناطق المملكة العربية السعودية."],
@@ -221,7 +221,7 @@
     });
   }
 
-  /* ---- enquiry form -> WhatsApp ---- */
+  /* ---- enquiry form -> our sales team (erppluss CRM); WhatsApp and Copy Message stay ---- */
   function msg() {
     var x = T(), lines = [x.hello];
     [["f-name", x.mN], ["f-shop", x.mS], ["f-city", x.mC]].forEach(function (k) { var v = $(k[0]).value.trim(); if (v) lines.push(k[1] + ": " + v); });
@@ -231,15 +231,57 @@
   }
   var form = $("form");
   function formLink() { if (form && S.wa) $("f-send").href = "https://wa.me/" + S.wa + "?text=" + encodeURIComponent(msg()); }
+  var FF = { name: "f-name", org: "f-shop", city: "f-city", phone: "f-phone" }, FL = { name: "fn", org: "fs", city: "fc", phone: "fp" };
+  var fbusy = false, fst = null;
+  function fvals() { var o = {}; Object.keys(FF).forEach(function (k) { var i = $(FF[k]); o[k] = i ? i.value.trim() : ""; }); o.notes = $("f-msg").value.trim(); return o; }
+  function fsig() { return JSON.stringify(fvals()); }
+  function fdraw() {
+    var p = $("fmsg");
+    if (!p) return;
+    p.textContent = !fst ? "" : fst.raw ? fst.raw : t(fst.k, { f: fst.f ? t(fst.f) : "", ref: fst.ref ? "\u2066" + fst.ref + "\u2069" : "" });
+    p.className = "fmsg" + (fst && fst.c ? " " + fst.c : "");
+  }
+  function fstat(k, o) { fst = k || (o && o.raw) ? { k: k, f: o && o.f, ref: o && o.ref, c: (o && o.c) || "", raw: o && o.raw } : null; fdraw(); }
+  function fstate() {
+    var b = $("f-req");
+    if (!b) return;
+    var off = fbusy || (S.store && S.store.get("ws.fsent") === fsig());
+    b.classList.toggle("dis", off);
+    b.setAttribute("aria-disabled", off ? "true" : "false");
+  }
+  function fsend() {
+    var b = $("f-req");
+    if (!b || fbusy || b.classList.contains("dis") || !S.send) return;
+    var f = fvals(), sig = fsig();
+    f.web = $("f-web") ? $("f-web").value : "";
+    fbusy = true; fstate(); fstat("sending");
+    S.send("contact", f, []).then(function (r) {
+      fbusy = false;
+      if (r.ok) { S.store.set("ws.fsent", sig); fstat("sentMsg", { ref: r.ref, c: "ok" }); S.toast(t("sentT")); }
+      else if (FF[r.err]) { var i = $(FF[r.err]); i.classList.add("bad"); i.focus(); fstat(r.err === "phone" ? "badPhone" : "need", { f: FL[r.err], c: "bad" }); }
+      else { fstat("fail", { c: "bad" }); S.nudge($("f-send")); }
+      fstate();
+    });
+  }
   if (form) {
-    form.addEventListener("input", formLink);
+    var m0 = S.me ? S.me() : {};
+    Object.keys(FF).forEach(function (k) { var i = $(FF[k]); if (i && m0[k] && !i.value) i.value = m0[k]; });
+    form.addEventListener("input", function (e) {
+      formLink();
+      var x = e.target, o = {};
+      Object.keys(FF).forEach(function (k) { if (FF[k] === x.id) { o[k] = x.value; if (S.meSave) S.meSave(o); } });
+      if (x.classList) x.classList.remove("bad");
+      if (fst && (fst.k === "sentMsg" || fst.raw)) fstat(null);
+      fstate();
+    });
     form.addEventListener("change", formLink);
-    form.addEventListener("submit", function (e) { e.preventDefault(); });
-    $("f-copy").addEventListener("click", function () { S.copy(msg()).then(function (ok) { $("fmsg").textContent = ok ? T().copied : T().nocopy; }); });
+    form.addEventListener("submit", function (e) { e.preventDefault(); fsend(); });
+    $("f-copy").addEventListener("click", function () { S.copy(msg()).then(function (ok) { fstat(null, { raw: ok ? T().copied : T().nocopy }); }); });
+    fstate();
   }
 
   function words() {
-    ticker(); bento(); road(); faq(); formLink();
+    ticker(); bento(); road(); faq(); formLink(); fdraw();
     var lw = $("low-wa");
     if (lw && S.wa) lw.href = "https://wa.me/" + S.wa + "?text=" + encodeURIComponent(T().waLow);
     $("rail").setAttribute("aria-label", T().rail);

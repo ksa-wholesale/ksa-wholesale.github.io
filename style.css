@@ -292,7 +292,8 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 .qd-note textarea{border-radius:14px;border:1.5px solid var(--line);background:var(--paper);padding:10px 14px;font-size:15px;resize:vertical;min-height:52px}
 .qd-note textarea:focus{outline:0;border-color:var(--coral)}
 .qd-act{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
-.qd-act .wa-b{flex:1 1 100%}
+.qd-act .hot{flex:1 1 100%}
+.qd-act .wa-b{flex:1 1 auto}
 .qty{display:inline-flex;align-items:center;height:50px;border:1.5px solid var(--line2);border-radius:999px;background:var(--card);overflow:hidden}
 .qty button{width:42px;height:100%;border:0;background:transparent;font-size:20px;font-weight:600;cursor:pointer;color:var(--ink)}
 .qty button:hover{background:var(--paper2)}
@@ -540,7 +541,7 @@ html.io .road.in::after{transform:scaleY(1);transition:transform 1.6s var(--ease
 .form.glass{background:color-mix(in srgb,var(--card) 92%,transparent)}
 .form label{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:650;color:var(--sub)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.form input[type=text],.form textarea{width:100%;min-height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);padding:12px 16px;font-size:16px;color:var(--ink);resize:vertical;transition:border-color .2s,box-shadow .2s}
+.form input[type=text],.form input[type=tel],.form textarea{width:100%;min-height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);padding:12px 16px;font-size:16px;color:var(--ink);resize:vertical;transition:border-color .2s,box-shadow .2s}
 .form input:focus,.form textarea:focus{outline:0;border-color:var(--coral);box-shadow:0 0 0 4px color-mix(in srgb,var(--coral) 16%,transparent)}
 .fa{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
 .fmsg{font-size:14px;color:var(--sub);min-height:1.2em}
@@ -877,3 +878,23 @@ mark{background:color-mix(in srgb,var(--gold) 55%,transparent);color:inherit;bor
   .flow li{opacity:1}
 }
 @media print{.hdr,.bar,.dock,.foot,.phero .aurora{display:none}}
+
+/* ================================================================ requests to the sales team (21 Dec 2026)
+   the visitor's details in the quote list, Send Request, status lines, bot trap */
+.qd-me{display:grid;gap:10px;margin-top:14px}
+.qd-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qd-two label{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:13px;font-weight:600;color:var(--sub)}
+.qd-two input{width:100%;min-width:0;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);padding:0 12px;font-size:15px;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.qd-two input:focus{outline:0;border-color:var(--coral)}
+.qd-me .qd-note{margin-top:0}
+.qd-msg{min-height:1.2em;margin-top:10px;font-size:14px;font-weight:600;color:var(--sub)}
+.qd-msg.ok,.fmsg.ok{color:var(--acc)}
+.qd-msg.bad,.fmsg.bad{color:var(--hotx)}
+.fmsg.ok,.fmsg.bad{font-weight:600}
+.qd-two input.bad,.form input.bad{border-color:var(--hotx);box-shadow:0 0 0 4px color-mix(in srgb,var(--hotx) 14%,transparent)}
+.hp{position:absolute!important;inset-inline-start:-9999px;top:auto;width:1px;height:1px;opacity:0;pointer-events:none}
+.nudge{outline:3px solid color-mix(in srgb,var(--wa) 60%,transparent);outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){.nudge{animation:nudge .8s var(--ease) 2}}
+@keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+/* short screens and phones: the whole quote list panel scrolls, so the products keep their room */
+@media (max-height:820px),(max-width:560px){.qd-in{overflow-y:auto}.qd-list{flex:none;overflow:visible}}
