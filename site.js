@@ -21,24 +21,25 @@
   /* ---------------------------------------------------------------- words */
   var D = {
     en: {
-      lang: "العربية", menu: "Menu", close: "Close", prev: "Previous", next: "Next", clear: "Clear search", toTop: "Back to top",
-      prods: "Products", products: "products", found: "results",
-      cnt: "{a}–{b} of {n} products", cntF: "{a}–{b} of {k} results", cnt0: "No products",
-      perPage: "Per page", page: "Page", sort_cat: "Category", sort_code_a: "Item No. A–Z", sort_code_d: "Item No. Z–A",
+      lang: "العربية", menu: "Menu", close: "Close", prev: "Previous", next: "Next", clear: "Clear Search", toTop: "Back to Top",
+      prods: "Products", products: "Products", found: "Results",
+      cnt: "{a}–{b} of {n} Products", cntF: "{a}–{b} of {k} Results", cnt0: "No Products",
+      perPage: "Per Page", page: "Page", sort_cat: "Category", sort_code_a: "Item No. A–Z", sort_code_d: "Item No. Z–A",
       sort_en_a: "Name A–Z", sort_en_d: "Name Z–A",
-      added: "Added to your quote list", updated: "Quantity updated", removed: "Removed from your quote list", copied: "Item number copied",
-      listCopied: "List copied", nocopy: "Could not copy here", cleared: "Quote list cleared",
-      inList: "In Your List", addShort: "Add to quote list", remove: "Remove", qtyL: "Qty",
-      qHello: "Hello, I would like a wholesale quotation for these items:", qLine: "{i}. {cd} – {en} – Qty: {q}", qNote: "Notes",
+      added: "Added to Your Quote List", updated: "Quantity Updated", removed: "Removed From Your Quote List", copied: "Item Number Copied",
+      listCopied: "List Copied", nocopy: "Could Not Copy Here", cleared: "Quote List Cleared",
+      inList: "In Your List", addShort: "Add to Quote List", remove: "Remove", qtyL: "Qty",
+      qHello: "Hello, I would like a wholesale quotation for these items:", qLine: "{i}. {cd} – {en} – Qty: {q} {u}", qNote: "Notes",
+      uomL: "Unit", u_ctn: "Carton", u_pcs: "Piece", u_ctnN: "Cartons", u_pcsN: "Pieces",
       waItem: "Hello, I am interested in item {cd} – {en} (wholesale catalogue).",
       searching: "Loading products…", palNone: "No products found. Try another word or an item number.",
-      palCount: "{n} matches", palOne: "1 match", palAll: "See All {n} Results in the Catalogue", palOpen: "Open the Full Catalogue",
+      palCount: "{n} Matches", palOne: "1 Match", palAll: "See All {n} Results in the Catalogue", palOpen: "Open the Full Catalogue",
       lpBadge: "Low Price", of: "of"
     },
     ar: {
       skip: "تخطَّ إلى المحتوى", brand: "أروى", tag: "مورّد بالجملة", nBrand: "كتالوج الجملة", nTag: "مجموعة المنتجات", nAdmin: "الإدارة · الأسعار",
       nHome: "الرئيسية", nCat: "الكتالوج", nLow: "أسعار منخفضة", nOrder: "طريقة الطلب", nAbout: "من نحن", nContact: "تواصل معنا",
-      sBtn: "ابحث عن المنتجات", wa: "واتساب", lang: "English", menu: "القائمة", close: "إغلاق", prev: "السابق", next: "التالي",
+      sBtn: "بحث", wa: "واتساب", lang: "English", menu: "القائمة", close: "إغلاق", prev: "السابق", next: "التالي",
       clear: "امسح البحث", toTop: "إلى الأعلى",
       fAbout: "مورّد بالجملة في الرياض للمحلات والسوبرماركت والمتاجر الإلكترونية في جميع مناطق المملكة.", fWa: "تواصل معنا عبر واتساب",
       fPages: "الصفحات", fContact: "التواصل", fCo: "المؤسسة", crL: "السجل التجاري", vatL: "الرقم الضريبي",
@@ -59,7 +60,8 @@
       inList: "في قائمتك", addShort: "أضف إلى قائمة عرض السعر", remove: "حذف", qtyL: "الكمية",
       qList: "قائمة عرض السعر", qdH: "قائمة عرض السعر", qdSub: "حدّد كمية كل صنف وأرسل القائمة إلينا عبر واتساب. نؤكد التوفر ونرد عليك بعرض سعر.",
       qdEmpty: "قائمتك فارغة. اضغط + على أي منتج لإضافته.", qdNote: "ملاحظات (اختياري)", qdSend: "أرسل عبر واتساب", qdCopy: "انسخ القائمة", qdClear: "امسح القائمة",
-      qHello: "مرحبًا، أرغب في عرض سعر بالجملة لهذه الأصناف:", qLine: "{i}. {cd} – {en} – الكمية: {q}", qNote: "ملاحظات",
+      qHello: "مرحبًا، أرغب في عرض سعر بالجملة لهذه الأصناف:", qLine: "{i}. {cd} – {en} – الكمية: {q} {u}", qNote: "ملاحظات",
+      uomL: "الوحدة", u_ctn: "كرتون", u_pcs: "حبة", u_ctnN: "كرتون", u_pcsN: "حبة",
       waItem: "مرحبًا، أرغب في الصنف رقم {cd} – {en} من كتالوج الجملة.",
       searching: "جارٍ تحميل المنتجات…", palNone: "لا توجد منتجات مطابقة. جرّب كلمة أخرى أو رقم الصنف.",
       palCount: "{n} نتيجة", palOne: "نتيجة واحدة", palAll: "عرض جميع النتائج ({n}) في الكتالوج", palOpen: "افتح الكتالوج الكامل", palAllKey: "",
@@ -77,6 +79,9 @@
       eb3: "من نحن", ah: "مؤسسة تجارية سعودية مسجلة", ap: "نورّد للمحلات والسوبرماركت والمتاجر الإلكترونية في جميع مناطق المملكة من مكتبنا في حي الريان بالرياض.",
       k1: "السجل التجاري", k2: "الرقم الضريبي", k3: "العنوان",
       eb4: "تواصل معنا", th: "أخبرنا بما تحتاجه", tp: "املأ النموذج وأرسله إلينا عبر واتساب، أو راسلنا بالبريد الإلكتروني.",
+      leadP: "{n} منتج في {c} فئة، متاحة للطلب. اختر الأصناف والكميات التي تحتاجها، ونرد عليك بعرض سعر ونوصل الطلب كاملًا إلى محلك.",
+      wpP: "اختر الأصناف والكميات التي تحتاجها، ويرد عليك فريق المبيعات بعرض سعر.",
+      catSubP: "كل منتج بصورته ورقمه واسمه. افتح أي منتج لتراه بالحجم الكامل.",
       lead: "{n} منتج في {c} فئة، متاحة للطلب. أرسل لنا أرقام الأصناف والكميات، ونرد عليك بعرض سعر ونوصل الطلب كاملًا إلى محلك.",
       hsPh: "ابحث في {n} منتج بالاسم أو رقم الصنف",
       em: "البريد الإلكتروني", fn: "الاسم", fs: "المتجر أو الشركة", fc: "المدينة", fm: "رسالتك أو أرقام الأصناف", fw: "أرسل عبر واتساب", fy: "انسخ الرسالة"
@@ -111,6 +116,10 @@
       e.setAttribute("placeholder", lang === "ar" && D.ar[k] != null ? nums(D.ar[k], EN[k]) : EN[k]);
     });
     d.querySelectorAll("[data-ta]").forEach(function (e) { e.setAttribute("aria-label", t(e.getAttribute("data-ta"))); });
+    d.querySelectorAll(".uom").forEach(function (g) {
+      g.setAttribute("aria-label", t("uomL"));
+      [].forEach.call(g.children, function (b) { b.textContent = t("u_" + b.getAttribute("data-u")); });
+    });
     var lb = $("lang");
     if (lb) lb.setAttribute("aria-label", t("lang"));
     var mb = $("mbtn");
@@ -186,17 +195,16 @@
   function thumb(n) { return ROOT + "t/" + ("000" + n).slice(-4) + ".webp"; }
 
   /* ---------------------------------------------------------------- dialogs */
-  /* html.modal stops the page scrolling while a dialog is open. Every dialog opened here takes the
-     lock off again when it closes (X, Back, Esc, tap outside), so the page can never stay stuck. */
+  /* the page scroll is locked only while a dialog is open: every dialog unlocks it when it closes, however it closes */
   function unlock() { if (!d.querySelector("dialog[open]")) root.classList.remove("modal"); }
   function openModal(dlg) {
     if (!dlg || dlg.open) return;
-    dlg.addEventListener("close", unlock); /* same function every time, so the browser keeps only one */
+    dlg.addEventListener("close", unlock);
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
     root.classList.add("modal");
   }
   function closeModal(dlg) {
-    if (!dlg || !dlg.open) return;
+    if (!dlg || !dlg.open) { unlock(); return; }
     if (dlg.close) dlg.close(); else dlg.removeAttribute("open");
     unlock();
   }
@@ -242,12 +250,34 @@
   function qfind(n) { for (var i = 0; i < Q.length; i++) if (Q[i].n === n) return i; return -1; }
   function qmsg() {
     var lines = [t("qHello")];
-    Q.forEach(function (x, i) { lines.push(t("qLine", { i: i + 1, cd: x.cd, en: x.en, q: x.q })); });
+    Q.forEach(function (x, i) { lines.push(t("qLine", { i: i + 1, cd: x.cd, en: x.en, q: x.q, u: uWord(x.u, x.q) })); });
     var note = $("qd-note") ? $("qd-note").value.trim() : "";
     if (note) lines.push("", t("qNote") + ": " + note);
     return lines.join("\n");
   }
   function qlink() { var a = $("qd-send"); if (a && WA) a.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(qmsg()); }
+  /* unit of each quote line: carton (default, wholesale) or piece */
+  var UNITS = ["ctn", "pcs"];
+  function uOf(u) { return u === "pcs" ? "pcs" : "ctn"; }
+  function uWord(u, q) { return t("u_" + uOf(u) + (+q === 1 ? "" : "N")); }
+  function uomBox(val, onset) {
+    var w = el("div", "uom"), cur = uOf(val);
+    w.setAttribute("role", "radiogroup"); w.setAttribute("aria-label", t("uomL"));
+    UNITS.forEach(function (u) {
+      var b = el("button", "", t("u_" + u));
+      b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("data-u", u);
+      b.setAttribute("aria-checked", u === cur ? "true" : "false");
+      b.addEventListener("click", function () {
+        cur = u;
+        [].forEach.call(w.children, function (x) { x.setAttribute("aria-checked", x.getAttribute("data-u") === u ? "true" : "false"); });
+        onset(u);
+      });
+      w.appendChild(b);
+    });
+    w.value = function () { return cur; };
+    w.set = function (u) { cur = uOf(u); [].forEach.call(w.children, function (x) { x.setAttribute("aria-checked", x.getAttribute("data-u") === cur ? "true" : "false"); }); };
+    return w;
+  }
   function qtyBox(val, onset) {
     var w = el("div", "qty"), m = el("button", "", "\u2212"), p = el("button", "", "+"), i = el("input");
     m.type = p.type = "button"; m.setAttribute("aria-label", "\u2212"); p.setAttribute("aria-label", "+");
@@ -276,6 +306,7 @@
       li.appendChild(cd);
       li.appendChild(qtyBox(x.q, function (v) { var k = qfind(x.n); if (k >= 0) { Q[k].q = v; store.set("ws.quote", JSON.stringify(Q)); qlink(); } }));
       li.appendChild(el("span", "nm2", x.en));
+      li.appendChild(uomBox(x.u, function (u) { var k = qfind(x.n); if (k >= 0) { Q[k].u = u; store.set("ws.quote", JSON.stringify(Q)); qlink(); } }));
       var rm = el("button", "lnk rm", t("remove"));
       rm.type = "button";
       rm.addEventListener("click", function () { var k = qfind(x.n); if (k >= 0) { Q.splice(k, 1); qsave(); toast(t("removed")); } });
@@ -290,11 +321,11 @@
   var quote = {
     on: !!qd,
     has: function (n) { return qfind(n) >= 0; },
-    add: function (it, q) {
+    add: function (it, q, u) {
       var k = qfind(it.n);
       q = Math.max(1, parseInt(q, 10) || 1);
-      if (k >= 0) { Q[k].q = q; qsave(); toast(t("updated")); }
-      else { Q.push({ n: it.n, cd: it.cd, en: it.en, q: q }); qsave(); toast(t("added")); }
+      if (k >= 0) { Q[k].q = q; if (u) Q[k].u = uOf(u); qsave(); toast(t("updated")); }
+      else { Q.push({ n: it.n, cd: it.cd, en: it.en, q: q, u: uOf(u) }); qsave(); toast(t("added")); }
       if (dq && !reduce) { dq.classList.remove("bump"); void dq.offsetWidth; dq.classList.add("bump"); }
     },
     toggle: function (it) {
@@ -303,6 +334,8 @@
       quote.add(it, 1); return true;
     },
     qty: function (n) { var k = qfind(n); return k >= 0 ? Q[k].q : 0; },
+    unit: function (n) { var k = qfind(n); return k >= 0 ? uOf(Q[k].u) : "ctn"; },
+    word: uWord,
     onchange: function (fn) { qsubs.push(fn); }
   };
   if (qd) {
@@ -498,7 +531,7 @@
   window.SITE = {
     t: t, lang: function () { return lang; }, on: function (fn) { subs.push(fn); }, norm: norm, num: num, toast: toast, copy: copy,
     quote: quote, wa: WA, kind: KIND, page: PAGE, root: ROOT, home: HOME, reduce: reduce, open: openModal, close: closeModal, wire: wireModal,
-    qtyBox: qtyBox, index: index, search: search, thumb: thumb, catUrl: CATURL, el: el
+    qtyBox: qtyBox, uomBox: uomBox, index: index, search: search, thumb: thumb, catUrl: CATURL, el: el
   };
   setLang(lang, false);
   root.classList.remove("i18n");

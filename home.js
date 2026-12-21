@@ -6,6 +6,7 @@
   if (!S || !WS) return;
   var $ = function (id) { return d.getElementById(id); }, el = S.el, t = S.t, num = S.num;
   var CAT = "catalogue/";
+  var PUB = !S.wa;   /* main site: no WhatsApp / e-mail / quote list, customers order through our sales team */
   function pic(n) { return S.thumb(n); }
   function img(n, alt, lazy) {
     var i = el("img");
@@ -28,13 +29,13 @@
   };
   var TXT = {
     en: {
-      prod: "products", lpt: "Low Price Items", lps: "prices on request", lpb: "Low price", tagx: "Best Prices",
-      none: "No products found. Try another word or an item number.", one: "1 match", found: "{n} matches",
-      more: "Showing {k} of {n} matches.", all: "See All {n} Results in the Catalogue", loading: "Loading products…",
+      prod: "Products", lpt: "Low Price Items", lps: "Prices on Request", lpb: "Low Price", tagx: "Best Prices",
+      none: "No products found. Try another word or an item number.", one: "1 Match", found: "{n} Matches",
+      more: "Showing {k} of {n} Matches", all: "See All {n} Results in the Catalogue", loading: "Loading products…",
       fail: "The product list could not load. Open the full catalogue instead.",
       hello: "Hello, I have a wholesale enquiry:", mN: "Name", mS: "Store or company", mC: "City", mM: "Message",
-      copied: "Message copied.", nocopy: "Could not copy here. Use the WhatsApp button instead.",
-      waLow: "Hello, please send me the price list for the low price items.", rail: "Low price items",
+      copied: "Message Copied", nocopy: "Could not copy here. Use the WhatsApp button instead.",
+      waLow: "Hello, please send me the price list for the low price items.", rail: "Low Price Items",
       road: [
         ["Choose Your Items", "Browse the catalogue and add items to your quote list, or note the item numbers."],
         ["Send Us Your List", "On WhatsApp or by e-mail, with the quantity of each item."],
@@ -42,12 +43,19 @@
         ["Confirm and Receive", "We deliver the whole order to your shop."]
       ],
       faq: [
-        ["How do I order wholesale?", "Add items to your quote list in the catalogue and send it on WhatsApp, or send us the item numbers and quantities by e-mail. We reply with a quotation, and deliver once you confirm."],
-        ["Why are there no prices on the website?", "Prices depend on the items and quantities, so we send the current prices with each quotation."],
-        ["Is every item available?", "Availability changes from week to week, so we confirm availability and the price of each item in your quotation."],
-        ["Do you deliver outside Riyadh?", "Yes. We deliver to all regions of Saudi Arabia."],
-        ["Do I get a tax invoice?", "Yes. We are VAT registered (311216962600003), and every order comes with a tax invoice."]
-      ]
+        ["How Do I Order Wholesale?", "Add items to your quote list in the catalogue and send it on WhatsApp, or send us the item numbers and quantities by e-mail. We reply with a quotation, and deliver once you confirm."],
+        ["Why Are There No Prices on the Website?", "Prices depend on the items and quantities, so we send the current prices with each quotation."],
+        ["Is Every Item Available?", "Availability changes from week to week, so we confirm availability and the price of each item in your quotation."],
+        ["Do You Deliver Outside Riyadh?", "Yes. We deliver to all regions of Saudi Arabia."],
+        ["Do I Get a Tax Invoice?", "Yes. We are VAT registered (311216962600003), and every order comes with a tax invoice."]
+      ],
+      roadP: [
+        ["Choose Your Items", "Browse the catalogue and note the item numbers you need."],
+        ["Send Your List", "Send the item numbers and the quantity of each item to our sales team."],
+        ["Get Your Quotation", "We confirm availability and the price of each item, with the total including VAT."],
+        ["Confirm and Receive", "We deliver the whole order to your shop."]
+      ],
+      faq1P: ["How Do I Order Wholesale?", "Note the item numbers and quantities from the catalogue and send them to our sales team. We reply with a quotation, and deliver once you confirm."]
     },
     ar: {
       prod: "منتج", lpt: "أصناف بأسعار منخفضة", lps: "الأسعار عند الطلب", lpb: "سعر منخفض", tagx: "أفضل الأسعار",
@@ -69,7 +77,14 @@
         ["هل كل الأصناف متوفرة؟", "يتغير التوفر من أسبوع لآخر، لذلك نؤكد توفر كل صنف وسعره في عرض السعر."],
         ["هل توصلون خارج الرياض؟", "نعم، نوصل إلى جميع مناطق المملكة العربية السعودية."],
         ["هل أحصل على فاتورة ضريبية؟", "نعم، نحن مسجلون في ضريبة القيمة المضافة (311216962600003)، وكل طلب يصدر بفاتورة ضريبية."]
-      ]
+      ],
+      roadP: [
+        ["اختر أصنافك", "تصفّح الكتالوج وسجّل أرقام الأصناف التي تحتاجها."],
+        ["أرسل قائمتك", "أرسل أرقام الأصناف وكمية كل صنف إلى فريق المبيعات."],
+        ["استلم عرض السعر", "نؤكد توفر كل صنف وسعره، مع الإجمالي شامل ضريبة القيمة المضافة."],
+        ["أكّد واستلم", "نوصل طلبك كاملًا إلى محلك."]
+      ],
+      faq1P: ["كيف أطلب بالجملة؟", "سجّل أرقام الأصناف والكميات من الكتالوج وأرسلها إلى فريق المبيعات. نرد عليك بعرض سعر، ونوصل الطلب بعد تأكيدك."]
     }
   };
   function T() { return TXT[S.lang()]; }
@@ -185,7 +200,7 @@
   function road() {
     var o = $("road"), ic = [IC.list, IC.chat, IC.doc, IC.truck];
     o.textContent = "";
-    T().road.forEach(function (s, i) {
+    (PUB ? T().roadP : T().road).forEach(function (s, i) {
       var li = el("li", "rv"), ri = el("span", "ri"), dv = el("div");
       ri.appendChild(icon(ic[i]));
       dv.appendChild(el("b", "", s[0])); dv.appendChild(el("p", "", s[1]));
@@ -197,6 +212,7 @@
     f.querySelectorAll("details").forEach(function (x, i) { if (x.open) open.push(i); });
     f.textContent = "";
     T().faq.forEach(function (x, i) {
+      if (PUB && i === 0) x = T().faq1P;
       var dt = el("details");
       dt.setAttribute("name", "faq");
       dt.appendChild(el("summary", "", x[0])); dt.appendChild(el("p", "", x[1]));
@@ -213,12 +229,14 @@
     if (m) lines.push(x.mM + ": " + m);
     return lines.join("\n");
   }
-  function formLink() { if (S.wa) $("f-send").href = "https://wa.me/" + S.wa + "?text=" + encodeURIComponent(msg()); }
   var form = $("form");
-  form.addEventListener("input", formLink);
-  form.addEventListener("change", formLink);
-  form.addEventListener("submit", function (e) { e.preventDefault(); });
-  $("f-copy").addEventListener("click", function () { S.copy(msg()).then(function (ok) { $("fmsg").textContent = ok ? T().copied : T().nocopy; }); });
+  function formLink() { if (form && S.wa) $("f-send").href = "https://wa.me/" + S.wa + "?text=" + encodeURIComponent(msg()); }
+  if (form) {
+    form.addEventListener("input", formLink);
+    form.addEventListener("change", formLink);
+    form.addEventListener("submit", function (e) { e.preventDefault(); });
+    $("f-copy").addEventListener("click", function () { S.copy(msg()).then(function (ok) { $("fmsg").textContent = ok ? T().copied : T().nocopy; }); });
+  }
 
   function words() {
     ticker(); bento(); road(); faq(); formLink();
