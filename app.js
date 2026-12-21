@@ -20,20 +20,24 @@
   var IC_PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 
   /* ---- the products ---- */
-  var DATA = window.WC_DATA || { groups: [], items: [] }, GROUPS = DATA.groups, LPG = GROUPS.length;
+  /* sections after the categories: LPG = Low Price Items, NAG = New Arrivals (v12); row = [n, item no., name, section, w, h(, own
+     category(, 1 = new arrival that is also a low price item))] */
+  var DATA = window.WC_DATA || { groups: [], items: [] }, GROUPS = DATA.groups, LPG = DATA.lp || GROUPS.length, NAG = DATA.na || 0;
   var cards = DATA.items.map(function (r, i) {
-    var g2 = r[6] || r[3], gn = GROUPS[g2 - 1] || ["", ""], gl = GROUPS[r[3] - 1] || ["", ""], fn = ("000" + r[0]).slice(-4) + ".webp";
-    var c = { n: r[0], i: i, g: r[3], g2: g2, lp: !!r[6], cd: r[1], en: r[2], cen: gn[0], car: gn[1], w: r[4], h: r[5],
+    var g2 = r[6] || r[3], gn = GROUPS[g2 - 1] || ["", ""], gl = GROUPS[r[3] - 1] || ["", ""], gp = GROUPS[LPG - 1] || ["", ""], fn = ("000" + r[0]).slice(-4) + ".webp";
+    var c = { n: r[0], i: i, g: r[3], g2: g2, lp: r[3] === LPG || r[7] === 1, na: r[3] === NAG, cd: r[1], en: r[2], cen: gn[0], car: gn[1], w: r[4], h: r[5],
       img: P + "i/" + fn, th: P + "t/" + fn, el: null, a: null };
-    c.key = norm(c.cd + " " + c.cd.replace(/-/g, "") + " " + c.en + " " + c.cen + " " + c.car + (c.lp ? " " + gl[0] + " " + gl[1] : ""));
+    c.key = norm(c.cd + " " + c.cd.replace(/-/g, "") + " " + c.en + " " + c.cen + " " + c.car + (r[6] ? " " + gl[0] + " " + gl[1] : "") +
+      (r[7] === 1 ? " " + gp[0] + " " + gp[1] : ""));
     return c;
   });
   var byN = {};
   cards.forEach(function (c) { byN[c.n] = c; });
   var byEl = new Map(), TOTAL = cards.length;
-  /* prices (admin page only, after the password): { n: [item no., price, unit, pcs] }; low price items need prices file v2 */
+  /* prices (admin page only, after the password): { n: [item no., price, unit, pcs] }; low price items need prices file v2,
+     new arrivals v3 (their 2026-12-20 prices) */
   var PR = null, PRV = 1;
-  function priceOf(c) { var p = PR && PR[c.n]; if (c.lp && PRV < 2) return null; return p && p[0] === c.cd ? p : null; }
+  function priceOf(c) { var p = PR && PR[c.n]; if ((c.lp && PRV < 2) || (c.na && PRV < 3)) return null; return p && p[0] === c.cd ? p : null; }
   function priceHtml(c) {
     var p = priceOf(c);
     return p ? '<p class="pr" dir="ltr"><span class="pp"><b>' + esc(p[1]) + '</b> / ' + esc(p[2]) + '</span><span class="pq">PCS ' + esc(p[3]) + '</span></p>' : "";
@@ -58,10 +62,10 @@
   function cardEl(c) {
     if (c.el) return c.el;
     var li = d.createElement("li");
-    li.className = "card spot" + (c.lp ? " lp" : "");
+    li.className = "card spot" + (c.lp ? " lp" : "") + (c.na ? " na" : "");
     li.setAttribute("data-n", c.n);
     li.innerHTML = '<a class="ph" href="' + esc(c.img) + '"><img src="' + esc(c.th) + '" width="' + c.w + '" height="' + c.h +
-      '" loading="lazy" decoding="async" alt="' + esc(c.cd + " " + c.en) + '"></a>' + (c.lp ? '<span class="lpb">' + esc(t("lpBadge")) + '</span>' : "") +
+      '" loading="lazy" decoding="async" alt="' + esc(c.cd + " " + c.en) + '"></a>' + (c.na ? '<span class="lpb nab">' + esc(t("naBadge")) + '</span>' : c.lp ? '<span class="lpb">' + esc(t("lpBadge")) + '</span>' : "") +
       '<div class="nm"><p class="cd">' + esc(c.cd) + '</p><p class="en">' + esc(c.en) + '</p>' + priceHtml(c) +
       '<p class="cc"><span class="le">' + esc(c.cen) + '</span><span class="la" lang="ar">' + esc(c.car) + '</span></p></div>' +
       (QUOTE ? '<button type="button" class="qa" aria-pressed="false">' + IC_PLUS + '</button>' : "");
@@ -120,7 +124,7 @@
     var list = st.sort === "cat" ? cards : cards.slice().sort(CMP[st.sort]);
     counts = {};
     seq = list.filter(function (c) {
-      var ok = !st.g || c.g === st.g || c.g2 === st.g;
+      var ok = !st.g || c.g === st.g || c.g2 === st.g || (st.g === LPG && c.lp);
       for (var k = 0; ok && k < terms.length; k++) ok = c.key.indexOf(terms[k]) >= 0;
       if (ok) counts[c.g] = (counts[c.g] || 0) + 1;
       return ok;
@@ -148,7 +152,7 @@
         if (c.g !== g) {
           g = c.g;
           var gn = GROUPS[g - 1] || ["", ""], sec = d.createElement("section");
-          sec.className = "sec" + (g === LPG ? " lps" : "");
+          sec.className = "sec" + (g === LPG ? " lps" : g === NAG ? " nas" : "");
           sec.innerHTML = '<h2><span class="le">' + esc(gn[0]) + '</span><span class="la" lang="ar">' + esc(gn[1]) + '</span><em>' + fmt(counts[g] || 0) + '</em></h2><ul class="grid"></ul>';
           ul = sec.lastChild;
           frag.appendChild(sec);
@@ -367,7 +371,7 @@
   window.addEventListener("scroll", function () { if (isOpen()) closeMenu(false); }, { passive: true });
 
   /* ---- photo viewer (dialog) ---- */
-  var lb = $("lb"), lbFig = $("lbfig"), lbImg = $("lbimg"), lbCdT = $("lbcdt"), lbCd = $("lbcd"), lbEn = $("lben"), lbCt = $("lbct"), lbLp = $("lblp"),
+  var lb = $("lb"), lbFig = $("lbfig"), lbImg = $("lbimg"), lbCdT = $("lbcdt"), lbCd = $("lbcd"), lbEn = $("lben"), lbCt = $("lbct"), lbLp = $("lblp"), lbNa = $("lbna"),
     lbN = $("lbn"), lbPrev = $("lbprev"), lbNext = $("lbnext"), lbClose = $("lbx"), lbWa = $("lbwa"), lbPr = $("lbpr"), lbAdd = $("lbadd"), lbQty = $("lbqty");
   var cur = -1, pushed = false, zoomed = false;
   function setZoom(on, x, y) {
@@ -393,6 +397,7 @@
     lbCdT.textContent = c.cd; lbEn.textContent = c.en;
     lbCt.textContent = S.lang() === "ar" ? c.car : c.cen;
     lbLp.hidden = !c.lp;
+    if (lbNa) lbNa.hidden = !c.na;
     if (lbPr) { var p = priceOf(c); lbPr.hidden = !p; lbPr.textContent = p ? p[1] + " / " + p[2] + "  \u00b7  PCS " + p[3] : ""; }
     lbN.textContent = fmt(cur + 1) + " / " + fmt(seq.length);
     lbPrev.disabled = cur <= 0; lbNext.disabled = cur >= seq.length - 1;
@@ -504,7 +509,7 @@
   /* ---- language: words drawn by this script ---- */
   S.on(function () {
     sortOptions();
-    cards.forEach(function (c) { if (c.el) { var b = c.el.querySelector(".lpb"); if (b) b.textContent = t("lpBadge"); qaState(c); } });
+    cards.forEach(function (c) { if (c.el) { var b = c.el.querySelector(".lpb"); if (b) b.textContent = t(c.na ? "naBadge" : "lpBadge"); qaState(c); } });
     countText(); pager(pgTop, true); pager(pgBot, false);
     if (lb.open && seq[cur]) showLB();
     chipEnds();

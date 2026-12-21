@@ -30,6 +30,7 @@
   var TXT = {
     en: {
       prod: "Products", lpt: "Low Price Items", lps: "Prices on Request", lpb: "Low Price", tagx: "Best Prices",
+      nat: "New Arrivals", nas: "Just Arrived", nab: "New", tagn: "New",
       none: "No products found. Try another word or an item number.", one: "1 Match", found: "{n} Matches",
       more: "Showing {k} of {n} Matches", all: "See All {n} Results in the Catalogue", loading: "Loading products…",
       fail: "The product list could not load. Open the full catalogue instead.",
@@ -59,6 +60,7 @@
     },
     ar: {
       prod: "منتج", lpt: "أصناف بأسعار منخفضة", lps: "الأسعار عند الطلب", lpb: "سعر منخفض", tagx: "أفضل الأسعار",
+      nat: "وصل حديثاً", nas: "وصلت للتو", nab: "جديد", tagn: "جديد",
       none: "لا توجد منتجات مطابقة. جرّب كلمة أخرى أو رقم الصنف.", one: "نتيجة واحدة", found: "{n} نتيجة",
       more: "عرض {k} من {n} نتيجة.", all: "عرض جميع النتائج ({n}) في الكتالوج", loading: "جارٍ تحميل المنتجات…",
       fail: "تعذّر تحميل قائمة المنتجات. افتح الكتالوج الكامل.",
@@ -114,7 +116,9 @@
     var b = $("bento"), x = T();
     b.textContent = "";
     var big = WS.cats.slice().sort(function (a, z) { return z.count - a.count; });
-    var w2 = big[0] && big[0].g, w3 = big[1] && big[1].g;
+    var w2 = big[0] && big[0].g, w3 = big[1] && big[1].g, nw = WS.new && WS.new.count;
+    /* v12: with the New Arrivals tile the two biggest categories are wide only on 3 columns (w2b), so every row stays full */
+    var c2 = nw ? "w2b" : "w2", c3 = nw ? "w2b" : "w3";
     function tile(cls, href, pics, title, line, tag) {
       var a = el("a", "cat spot tilt rv " + cls);
       a.href = href; a.setAttribute("data-pre", "");
@@ -132,9 +136,10 @@
       a.appendChild(ph); a.appendChild(bd);
       b.appendChild(a);
     }
-    tile("lpc wide", CAT + "#g25", WS.low.img.slice(0, 4).map(function (r) { return r[0]; }), x.lpt, num(WS.low.count) + " " + x.prod + " · " + x.lps, x.tagx);
+    if (nw) tile("nac wide", CAT + "#g" + WS.na, WS.new.img.slice(0, 4).map(function (r) { return r[0]; }), x.nat, num(WS.new.count) + " " + x.prod + " · " + x.nas, x.tagn);
+    tile("lpc wide", CAT + "#g" + (WS.lp || 25), WS.low.img.slice(0, 4).map(function (r) { return r[0]; }), x.lpt, num(WS.low.count) + " " + x.prod + " · " + x.lps, x.tagx);
     WS.cats.forEach(function (c) {
-      tile(c.g === w2 ? "w2" : c.g === w3 ? "w3" : "", CAT + "#g" + c.g, c.img, catName(c), num(c.count) + " " + x.prod);
+      tile(c.g === w2 ? c2 : c.g === w3 ? c3 : "", CAT + "#g" + c.g, c.img, catName(c), num(c.count) + " " + x.prod);
     });
   }
 
@@ -157,6 +162,7 @@
       var cd = el("span", "cd2", it.cd); cd.dir = "ltr"; a.appendChild(cd);
       a.appendChild(el("span", "nm2", it.en));
       var rc = el("span", "ct2", S.lang() === "ar" ? it.car : it.cen);
+      if (it.na) { rc.appendChild(d.createTextNode(" · ")); rc.appendChild(el("span", "nab2", x.nab)); }
       if (it.lp) { rc.appendChild(d.createTextNode(" · ")); rc.appendChild(el("span", "lpb2", x.lpb)); }
       a.appendChild(rc);
       li.appendChild(a); res.appendChild(li);

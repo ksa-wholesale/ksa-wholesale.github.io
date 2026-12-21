@@ -35,7 +35,7 @@
       waItem: "Hello, I am interested in item {cd} – {en} (wholesale catalogue).",
       searching: "Loading products…", palNone: "No products found. Try another word or an item number.",
       palCount: "{n} Matches", palOne: "1 Match", palAll: "See All {n} Results in the Catalogue", palOpen: "Open the Full Catalogue",
-      lpBadge: "Low Price", of: "of",
+      lpBadge: "Low Price", naBadge: "New", naLong: "New Arrival", of: "of",
       sending: "Sending…", sentT: "Request Sent",
       sentMsg: "Thank you. Your request {ref} has reached our sales team. We will call you to confirm availability and prices.",
       already: "This request has been sent to our sales team. Change the list or your details to send a new one.",
@@ -45,7 +45,7 @@
     },
     ar: {
       skip: "تخطَّ إلى المحتوى", brand: "أروى", tag: "مورّد بالجملة", nBrand: "كتالوج الجملة", nTag: "مجموعة المنتجات", nAdmin: "الإدارة · الأسعار",
-      nHome: "الرئيسية", nCat: "الكتالوج", nLow: "أسعار منخفضة", nOrder: "طريقة الطلب", nAbout: "من نحن", nContact: "تواصل معنا",
+      nHome: "الرئيسية", nCat: "الكتالوج", nNew: "وصل حديثاً", nLow: "أسعار منخفضة", nOrder: "طريقة الطلب", nAbout: "من نحن", nContact: "تواصل معنا",
       sBtn: "بحث", wa: "واتساب", lang: "English", menu: "القائمة", close: "إغلاق", prev: "السابق", next: "التالي",
       clear: "امسح البحث", toTop: "إلى الأعلى",
       fAbout: "مورّد بالجملة في الرياض للمحلات والسوبرماركت والمتاجر الإلكترونية في جميع مناطق المملكة.", fWa: "تواصل معنا عبر واتساب",
@@ -61,7 +61,7 @@
       cnt: "{a}–{b} من {n} منتج", cntF: "{a}–{b} من {k} نتيجة", cnt0: "لا توجد منتجات",
       perPage: "لكل صفحة", page: "صفحة", sort_cat: "حسب الفئة", sort_code_a: "رقم الصنف تصاعديًا", sort_code_d: "رقم الصنف تنازليًا",
       sort_en_a: "الاسم A–Z", sort_en_d: "الاسم Z–A",
-      lpBadge: "سعر منخفض", zoom: "اضغط للتكبير", lbHint: "اسحب أو استخدم الأسهم", addQ: "أضف إلى قائمة عرض السعر", askWa: "اسأل عبر واتساب",
+      lpBadge: "سعر منخفض", naBadge: "جديد", naLong: "وصل حديثاً", zoom: "اضغط للتكبير", lbHint: "اسحب أو استخدم الأسهم", addQ: "أضف إلى قائمة عرض السعر", askWa: "اسأل عبر واتساب",
       added: "تمت الإضافة إلى قائمتك", updated: "تم تحديث الكمية", removed: "تم الحذف من قائمتك", copied: "تم نسخ رقم الصنف",
       listCopied: "تم نسخ القائمة", nocopy: "تعذّر النسخ هنا", cleared: "تم مسح القائمة",
       inList: "في قائمتك", addShort: "أضف إلى قائمة عرض السعر", remove: "حذف", qtyL: "الكمية",
@@ -176,11 +176,12 @@
     if (idxWait) return idxWait;
     idxWait = new Promise(function (ok, bad) {
       function build() {
-        var W = window.WC_DATA, G = W.groups;
+        var W = window.WC_DATA, G = W.groups, LPG = W.lp || G.length, NAG = W.na || 0, gp = G[LPG - 1] || ["", ""];
         IDX = W.items.map(function (r) {
-          var g2 = r[6] || r[3], gn = G[g2 - 1] || ["", ""], lp = !!r[6];
-          return { n: r[0], cd: r[1], en: r[2], g: r[3], g2: g2, lp: lp, cen: gn[0], car: gn[1],
-            key: norm(r[1] + " " + r[1].replace(/-/g, "") + " " + r[2] + " " + gn[0] + " " + gn[1] + (lp ? " " + G[r[3] - 1][0] + " " + G[r[3] - 1][1] : "")) };
+          var g2 = r[6] || r[3], gn = G[g2 - 1] || ["", ""], lp = r[3] === LPG || r[7] === 1;
+          return { n: r[0], cd: r[1], en: r[2], g: r[3], g2: g2, lp: lp, na: r[3] === NAG, cen: gn[0], car: gn[1],
+            key: norm(r[1] + " " + r[1].replace(/-/g, "") + " " + r[2] + " " + gn[0] + " " + gn[1] + (r[6] ? " " + G[r[3] - 1][0] + " " + G[r[3] - 1][1] : "") +
+              (r[7] === 1 ? " " + gp[0] + " " + gp[1] : "")) };
         });
         ok(IDX);
       }
@@ -505,7 +506,7 @@
       a.appendChild(im);
       var cd = el("span", "cd2", it.cd); cd.dir = "ltr"; a.appendChild(cd);
       a.appendChild(el("span", "nm2", it.en));
-      a.appendChild(el("span", "ct2", (lang === "ar" ? it.car : it.cen) + (it.lp ? " · " + t("lpBadge") : "")));
+      a.appendChild(el("span", "ct2", (lang === "ar" ? it.car : it.cen) + (it.na ? " · " + t("naBadge") : "") + (it.lp ? " · " + t("lpBadge") : "")));
       li.appendChild(a); pres.appendChild(li);
     });
   }
