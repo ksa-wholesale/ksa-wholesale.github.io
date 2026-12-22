@@ -40,6 +40,10 @@
       sentMsg: "Thank you. Your request {ref} has reached our sales team. We will call you to confirm availability and prices.",
       already: "This request has been sent to our sales team. Change the list or your details to send a new one.",
       need: "Please fill in: {f}", badPhone: "Please enter a valid mobile number.",
+      badEmail: "Please enter a valid e-mail address.", badVat: "Please enter the 15-digit VAT number (it starts and ends with 3), or tick Not Registered for VAT.",
+      badCr: "Please enter the 10-digit CR number.", badBno: "Please enter the 4-digit building number.", badZip: "Please enter the 5-digit postal code.",
+      badType: "Please choose Company or Individual.", mT: "Request as", mNovat: "Not registered for VAT",
+      enqMsg: "Thank you. Your enquiry {ref} has reached our sales team. We will call you or reply by e-mail.",
       fail: "Could not send right now. Please send it on WhatsApp instead.",
       mN: "Name", mS: "Store or company", mC: "City"
     },
@@ -71,6 +75,16 @@
       sentMsg: "شكرًا لك. وصل طلبك {ref} إلى فريق المبيعات، وسنتصل بك لتأكيد التوفر والأسعار.",
       already: "تم إرسال هذا الطلب إلى فريق المبيعات. عدّل القائمة أو بياناتك لإرسال طلب جديد.",
       need: "يرجى تعبئة: {f}", badPhone: "يرجى إدخال رقم جوال صحيح.",
+      badEmail: "يرجى إدخال بريد إلكتروني صحيح.", badVat: "يرجى إدخال الرقم الضريبي المكوّن من 15 رقمًا (يبدأ وينتهي بالرقم 3)، أو اختيار «غير مسجلة في ضريبة القيمة المضافة».",
+      badCr: "يرجى إدخال رقم السجل التجاري المكوّن من 10 أرقام.", badBno: "يرجى إدخال رقم المبنى المكوّن من 4 أرقام.", badZip: "يرجى إدخال الرمز البريدي المكوّن من 5 أرقام.",
+      badType: "يرجى اختيار شركة أو فرد.", mT: "نوع الطلب", mNovat: "غير مسجلة في ضريبة القيمة المضافة",
+      enqMsg: "شكرًا لك. وصل استفسارك {ref} إلى فريق المبيعات، وسنتصل بك أو نرد عليك عبر البريد الإلكتروني.",
+      btL: "نوع الطلب", btCo: "شركة أو مؤسسة", btIn: "فرد",
+      zn: "نحتاج هذه البيانات لإصدار الفاتورة الإلكترونية للشركات حسب متطلبات هيئة الزكاة والضريبة والجمارك (زاتكا): الاسم كما في السجل التجاري، والرقم الضريبي، ورقم السجل التجاري، والعنوان الوطني.",
+      fCoN: "اسم المنشأة (كما في السجل التجاري)", fVat: "الرقم الضريبي", fCr: "رقم السجل التجاري", fNovat: "غير مسجلة في ضريبة القيمة المضافة",
+      fAddr: "العنوان الوطني", fBno: "رقم المبنى", fStreet: "الشارع", fDist: "الحي", fZip: "الرمز البريدي",
+      phVat: "15 رقمًا", phCr: "10 أرقام", phBno: "4 أرقام", phZip: "5 أرقام",
+      fsO: "المتجر أو الشركة (اختياري)", fReq: "أرسل الاستفسار",
       fail: "تعذّر الإرسال الآن. يرجى إرساله عبر واتساب.",
       mN: "الاسم", mS: "المتجر أو الشركة", mC: "المدينة",
       qHello: "مرحبًا، أرغب في عرض سعر بالجملة لهذه الأصناف:", qLine: "{i}. {cd} – {en} – الكمية: {q} {u}", qNote: "ملاحظات",
@@ -91,13 +105,13 @@
       w1: "سوبرماركت", w2: "محلات التجزئة", w3: "المتاجر الإلكترونية", w4: "الموزعون",
       eb3: "من نحن", ah: "مؤسسة تجارية سعودية مسجلة", ap: "نورّد للمحلات والسوبرماركت والمتاجر الإلكترونية في جميع مناطق المملكة من مكتبنا في حي الريان بالرياض.",
       k1: "السجل التجاري", k2: "الرقم الضريبي", k3: "العنوان",
-      eb4: "تواصل معنا", th: "أخبرنا بما تحتاجه", tp: "أرسل لنا بياناتك وما تحتاجه، وسيتصل بك فريق المبيعات. ويمكنك أيضًا التواصل معنا عبر واتساب أو البريد الإلكتروني.",
+      eb4: "تواصل معنا", th: "أخبرنا بما تحتاجه", tp: "أرسل لنا سؤالك مع رقم جوالك وبريدك الإلكتروني، وسيتصل بك فريق المبيعات أو يرد عليك. ويمكنك أيضًا التواصل معنا عبر واتساب أو البريد الإلكتروني.",
       leadP: "{n} منتج في {c} فئة، متاحة للطلب. اختر الأصناف والكميات التي تحتاجها، ونرد عليك بعرض سعر ونوصل الطلب كاملًا إلى محلك.",
       wpP: "اختر الأصناف والكميات التي تحتاجها، ويرد عليك فريق المبيعات بعرض سعر.",
       catSubP: "كل منتج بصورته ورقمه واسمه. افتح أي منتج لتراه بالحجم الكامل.",
       lead: "{n} منتج في {c} فئة، متاحة للطلب. أرسل لنا أرقام الأصناف والكميات، ونرد عليك بعرض سعر ونوصل الطلب كاملًا إلى محلك.",
       hsPh: "ابحث في {n} منتج بالاسم أو رقم الصنف",
-      em: "البريد الإلكتروني", fn: "الاسم", fs: "المتجر أو الشركة", fc: "المدينة", fm: "رسالتك أو أرقام الأصناف", fw: "أرسل عبر واتساب", fy: "انسخ الرسالة"
+      em: "البريد الإلكتروني", fn: "الاسم", fs: "المتجر أو الشركة", fc: "المدينة", fm: "سؤالك أو أرقام الأصناف", fw: "أرسل عبر واتساب", fy: "انسخ الرسالة"
     }
   };
   var EN = {};
@@ -266,20 +280,63 @@
     if (/^[a-z0-9_-]{1,20}$/.test(p)) { store.set("ws.src", JSON.stringify({ v: p, t: Date.now() })); return p; }
     try { var o = JSON.parse(store.get("ws.src") || "null"); return o && o.v && Date.now() - o.t < 30 * 864e5 ? o.v : ""; } catch (e) { return ""; }
   })();
-  var ME = ["name", "org", "city", "phone"], ME_L = { name: "fn", org: "fs", city: "fc", phone: "fp" };
+  /* 22 Dec 2026 (owner): a quote list is sent as a Company - everything a ZATCA standard tax invoice needs, all required
+     (name as in the CR, VAT number or "not registered for VAT", CR number, national address, e-mail) - or as an Individual
+     (name + mobile only). The home page form is an enquiry: name, mobile, e-mail and the question (a Lead in erppluss).
+     erppluss checks the same rules. */
+  var ME = ["name", "org", "city", "phone", "email", "vat", "cr", "bno", "street", "district", "zip"];
+  var ME_L = { name: "fn", org: "fCoN", city: "fc", phone: "fp", email: "em", vat: "fVat", cr: "fCr", bno: "fBno", street: "fStreet", district: "fDist", zip: "fZip", notes: "fm" };
+  var ERRM = { phone: "badPhone", email: "badEmail", vat: "badVat", cr: "badCr", bno: "badBno", zip: "badZip", ctype: "badType" };
   function me() { try { var o = JSON.parse(store.get("ws.me") || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
-  function meSave(o) { var m = me(); ME.forEach(function (k) { if (o[k] != null) m[k] = String(o[k]).slice(0, 140); }); store.set("ws.me", JSON.stringify(m)); }
+  function meSave(o) {
+    var m = me();
+    ME.concat(["type", "novat"]).forEach(function (k) { if (o[k] != null) m[k] = typeof o[k] === "boolean" ? o[k] : String(o[k]).slice(0, 140); });
+    store.set("ws.me", JSON.stringify(m));
+  }
   /* Arabic-Indic and Persian digits typed on a phone keyboard -> 0-9 */
   function ascii(v) { return String(v || "").replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x660); }).replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x6F0); }); }
-  /* f = {name, org, city, phone, notes, web}: a promise of {ok: 1, ref} or {ok: 0, err: "name" | "org" | "city" | "phone" | "net"} */
+  function digits(v) { return ascii(v).replace(/\D/g, ""); }
+  function emailOk(v) { return /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z0-9][a-z0-9-]*[a-z0-9]$/i.test(String(v || "").trim()); }
+  /* the first field that is missing or wrong ("" = all good), in the order of the page */
+  function check(kind, f) {
+    var s = function (k) { return String(f[k] || "").trim(); }, n = digits(f.phone).length, co = f.ctype === "company";
+    if (kind === "enquiry") {
+      if (s("name").length < 2) return "name";
+      if (n < 9 || n > 15) return "phone";
+      if (!emailOk(f.email)) return "email";
+      return s("notes").length < 2 ? "notes" : "";
+    }
+    if (!co && f.ctype !== "individual") return "ctype";
+    if (co) {
+      if (s("org").length < 2) return "org";
+      if (!f.novat && !/^3\d{13}3$/.test(digits(f.vat))) return "vat";
+      if (digits(f.cr).length !== 10) return "cr";
+      if (digits(f.bno).length !== 4) return "bno";
+      if (s("street").length < 2) return "street";
+      if (s("district").length < 2) return "district";
+      if (s("city").length < 2) return "city";
+      if (digits(f.zip).length !== 5) return "zip";
+    }
+    if (s("name").length < 2) return "name";
+    if (n < 9 || n > 15) return "phone";
+    return co && !emailOk(f.email) ? "email" : "";
+  }
+  function errText(err) { return ERRM[err] || "need"; }
+  /* kind = "quote" | "enquiry"; f = the form; a promise of {ok: 1, ref} or {ok: 0, err: <field> | "net"} */
   function send(kind, f, items) {
-    for (var i = 0; i < ME.length; i++) if (String(f[ME[i]] || "").trim().length < 2) return Promise.resolve({ ok: 0, err: ME[i] });
-    var n = ascii(f.phone).replace(/\D/g, "").length;
-    if (n < 9 || n > 15) return Promise.resolve({ ok: 0, err: "phone" });
+    var bad = check(kind, f);
+    if (bad) return Promise.resolve({ ok: 0, err: bad });
     if (!SM || !window.fetch || !window.URLSearchParams) return Promise.resolve({ ok: 0, err: "net" });
-    var b = new URLSearchParams();
+    var b = new URLSearchParams(), keys;
     b.set("sm", SM); b.set("kind", kind); b.set("lang", lang); b.set("src", SRC);
-    ME.concat(["notes"]).forEach(function (k) { b.set(k, String(k === "phone" ? ascii(f[k]) : f[k] || "").trim()); });
+    if (kind === "enquiry") keys = ["name", "phone", "email", "org", "notes"];
+    else if (f.ctype === "company") keys = ["name", "phone", "notes", "org", "vat", "cr", "bno", "street", "district", "city", "zip", "email"];
+    else keys = ["name", "phone", "notes"];
+    keys.forEach(function (k) { b.set(k, String(k === "phone" ? ascii(f[k]) : f[k] || "").trim()); });
+    if (kind !== "enquiry") {
+      b.set("ctype", f.ctype);
+      if (f.ctype === "company" && f.novat) { b.set("novat", "1"); b.set("vat", ""); }
+    }
     b.set("website", f.web || "");
     b.set("items", JSON.stringify(items || []));
     var ctl = window.AbortController ? new AbortController() : null, tm = ctl ? setTimeout(function () { ctl.abort(); }, 20000) : 0;
@@ -302,15 +359,27 @@
     Q.forEach(function (x, i) { lines.push(t("qLine", { i: i + 1, cd: x.cd, en: x.en, q: x.q, u: uWord(x.u, x.q) })); });
     var note = $("qd-note") ? $("qd-note").value.trim() : "";
     if (note) lines.push("", t("qNote") + ": " + note);
-    var who = [["name", "mN"], ["org", "mS"], ["city", "mC"]].map(function (k) { var v = qfields()[k[0]]; return v ? t(k[1]) + ": " + v : ""; })
-      .filter(function (v) { return v; });
+    var q = qfields(), co = q.ctype === "company", who = [];
+    var add = function (k, v) { if (v) who.push(t(k) + ": " + v); };
+    add("mT", t(co ? "btCo" : "btIn"));
+    if (co) {
+      add("fCoN", q.org); add("fVat", q.novat ? t("mNovat") : q.vat); add("fCr", q.cr);
+      add("fAddr", [q.bno, q.street, q.district, q.city, q.zip].filter(function (v) { return v; }).join(lang === "ar" ? "، " : ", "));
+    }
+    add("mN", q.name);
+    if (co) add("em", q.email);
     if (who.length) lines.push("", who.join("\n"));
     return lines.join("\n");
   }
   function qlink() { var a = $("qd-send"); if (a && WA) a.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(qmsg()); qstate(); }
   /* the visitor's details in the quote list, and the state of "Send Request" (a list sent once cannot be sent twice by mistake) */
-  var QF = { name: "qd-name", org: "qd-org", city: "qd-city", phone: "qd-phone" }, qbusy = false, qst = null;
-  function qfields() { var o = {}; ME.forEach(function (k) { var i = $(QF[k]); o[k] = i ? i.value.trim() : ""; }); return o; }
+  var QF = { name: "qd-name", org: "qd-org", city: "qd-city", phone: "qd-phone", email: "qd-email", vat: "qd-vat", cr: "qd-cr", bno: "qd-bno",
+             street: "qd-street", district: "qd-district", zip: "qd-zip" }, qbusy = false, qst = null, QT = "company";
+  function qfields() {
+    var o = { ctype: QT, novat: !!($("qd-novat") && $("qd-novat").checked) };
+    ME.forEach(function (k) { var i = $(QF[k]); o[k] = i ? i.value.trim() : ""; });
+    return o;
+  }
   function qsig() { return JSON.stringify([qfields(), $("qd-note") ? $("qd-note").value.trim() : "", Q.map(function (x) { return [x.cd, +x.q, uOf(x.u)]; })]); }
   function qdraw() {
     var p = $("qd-msg");
@@ -422,6 +491,25 @@
       if (m0[k]) i.value = m0[k];
       i.addEventListener("input", function () { i.classList.remove("bad"); var o = {}; o[k] = i.value; meSave(o); qlink(); });
     });
+    /* Company (ZATCA details) or Individual (name + mobile), remembered in this browser */
+    var setBt = function (v, boot) {
+      QT = v === "individual" ? "individual" : "company";
+      var co = QT === "company";
+      [].forEach.call(d.querySelectorAll("#qd-bt [data-bt]"), function (b) { b.setAttribute("aria-checked", b.getAttribute("data-bt") === QT ? "true" : "false"); });
+      ["qd-co", "qd-zn", "qd-emw"].forEach(function (id) { var e = $(id); if (e) e.hidden = !co; });
+      if (!boot) { meSave({ type: QT }); if (qst && qst.c === "bad") qstat(null); qlink(); }
+    };
+    var novatSync = function () { var n = $("qd-novat").checked; $("qd-vat").disabled = n; $("qd-vatw").classList.toggle("off", n); if (n) $("qd-vat").classList.remove("bad"); };
+    if ($("qd-bt")) {
+      $("qd-bt").addEventListener("click", function (e) { var b = e.target.closest("[data-bt]"); if (b) setBt(b.getAttribute("data-bt")); });
+      $("qd-bt").addEventListener("keydown", function (e) {
+        if (!/Arrow(Left|Right|Up|Down)/.test(e.key)) return;
+        e.preventDefault(); setBt(QT === "company" ? "individual" : "company"); d.querySelector('#qd-bt [data-bt="' + QT + '"]').focus();
+      });
+      $("qd-novat").checked = !!m0.novat; novatSync();
+      $("qd-novat").addEventListener("change", function () { novatSync(); meSave({ novat: $("qd-novat").checked }); if (qst && qst.c === "bad") qstat(null); qlink(); });
+      setBt(m0.type, true);
+    }
     if (dq) dq.addEventListener("click", function () { fillMe(); renderQuote(); openModal(qd); });
     $("qd-x").addEventListener("click", function () { closeModal(qd); });
     var nt = store.get("ws.qnote");                   /* the notes are kept with the list */
@@ -437,7 +525,8 @@
       send("quote", f, Q.map(function (x) { return { c: x.cd, q: +x.q, u: uOf(x.u) }; })).then(function (r) {
         qbusy = false;
         if (r.ok) { store.set("ws.sent", sig); qstat("sentMsg", { ref: r.ref, c: "ok" }); toast(t("sentT")); }
-        else if (QF[r.err]) { var i = $(QF[r.err]); i.classList.add("bad"); i.focus(); qstat(r.err === "phone" ? "badPhone" : "need", { f: ME_L[r.err], c: "bad" }); }
+        else if (QF[r.err]) { var i = $(QF[r.err]); i.classList.add("bad"); i.focus(); qstat(errText(r.err), { f: ME_L[r.err], c: "bad" }); }
+        else if (r.err === "ctype") { qstat("badType", { c: "bad" }); }
         else { qstat("fail", { c: "bad" }); nudge($("qd-send")); }
         qstate();
       });
@@ -631,7 +720,7 @@
     t: t, lang: function () { return lang; }, on: function (fn) { subs.push(fn); }, norm: norm, num: num, toast: toast, copy: copy,
     quote: quote, wa: WA, kind: KIND, page: PAGE, root: ROOT, home: HOME, reduce: reduce, open: openModal, close: closeModal, wire: wireModal,
     qtyBox: qtyBox, uomBox: uomBox, index: index, search: search, thumb: thumb, catUrl: CATURL, el: el,
-    send: send, me: me, meSave: meSave, store: store, nudge: nudge
+    send: send, me: me, meSave: meSave, store: store, nudge: nudge, errText: errText
   };
   setLang(lang, false);
   root.classList.remove("i18n");

@@ -34,7 +34,7 @@
       none: "No products found. Try another word or an item number.", one: "1 Match", found: "{n} Matches",
       more: "Showing {k} of {n} Matches", all: "See All {n} Results in the Catalogue", loading: "Loading products…",
       fail: "The product list could not load. Open the full catalogue instead.",
-      hello: "Hello, I have a wholesale enquiry:", mN: "Name", mS: "Store or company", mC: "City", mM: "Message",
+      hello: "Hello, I have a wholesale enquiry:", mN: "Name", mS: "Store or company", mC: "City", mM: "Message", mE: "E-mail",
       copied: "Message Copied", nocopy: "Could not copy here. Use the WhatsApp button instead.",
       waLow: "Hello, please send me the price list for the low price items.", rail: "Low Price Items",
       road: [
@@ -64,7 +64,7 @@
       none: "لا توجد منتجات مطابقة. جرّب كلمة أخرى أو رقم الصنف.", one: "نتيجة واحدة", found: "{n} نتيجة",
       more: "عرض {k} من {n} نتيجة.", all: "عرض جميع النتائج ({n}) في الكتالوج", loading: "جارٍ تحميل المنتجات…",
       fail: "تعذّر تحميل قائمة المنتجات. افتح الكتالوج الكامل.",
-      hello: "مرحبًا، لدي استفسار عن الجملة:", mN: "الاسم", mS: "المتجر أو الشركة", mC: "المدينة", mM: "الرسالة",
+      hello: "مرحبًا، لدي استفسار عن الجملة:", mN: "الاسم", mS: "المتجر أو الشركة", mC: "المدينة", mM: "الرسالة", mE: "البريد الإلكتروني",
       copied: "تم نسخ الرسالة.", nocopy: "تعذّر النسخ هنا. استخدم زر واتساب.",
       waLow: "مرحبًا، أرجو إرسال قائمة أسعار الأصناف ذات الأسعار المنخفضة.", rail: "أصناف بأسعار منخفضة",
       road: [
@@ -230,16 +230,17 @@
   /* ---- enquiry form -> our sales team (erppluss CRM); WhatsApp and Copy Message stay ---- */
   function msg() {
     var x = T(), lines = [x.hello];
-    [["f-name", x.mN], ["f-shop", x.mS], ["f-city", x.mC]].forEach(function (k) { var v = $(k[0]).value.trim(); if (v) lines.push(k[1] + ": " + v); });
+    [["f-name", x.mN], ["f-shop", x.mS], ["f-email", x.mE]].forEach(function (k) { var v = $(k[0]).value.trim(); if (v) lines.push(k[1] + ": " + v); });
     var m = $("f-msg").value.trim();
     if (m) lines.push(x.mM + ": " + m);
     return lines.join("\n");
   }
   var form = $("form");
   function formLink() { if (form && S.wa) $("f-send").href = "https://wa.me/" + S.wa + "?text=" + encodeURIComponent(msg()); }
-  var FF = { name: "f-name", org: "f-shop", city: "f-city", phone: "f-phone" }, FL = { name: "fn", org: "fs", city: "fc", phone: "fp" };
+  /* 22 Dec 2026: an enquiry - name, mobile, e-mail and the question are required (store or company optional) */
+  var FF = { name: "f-name", phone: "f-phone", email: "f-email", org: "f-shop", notes: "f-msg" }, FL = { name: "fn", phone: "fp", email: "em", notes: "fm" };
   var fbusy = false, fst = null;
-  function fvals() { var o = {}; Object.keys(FF).forEach(function (k) { var i = $(FF[k]); o[k] = i ? i.value.trim() : ""; }); o.notes = $("f-msg").value.trim(); return o; }
+  function fvals() { var o = {}; Object.keys(FF).forEach(function (k) { var i = $(FF[k]); o[k] = i ? i.value.trim() : ""; }); return o; }
   function fsig() { return JSON.stringify(fvals()); }
   function fdraw() {
     var p = $("fmsg");
@@ -261,10 +262,10 @@
     var f = fvals(), sig = fsig();
     f.web = $("f-web") ? $("f-web").value : "";
     fbusy = true; fstate(); fstat("sending");
-    S.send("contact", f, []).then(function (r) {
+    S.send("enquiry", f, []).then(function (r) {
       fbusy = false;
-      if (r.ok) { S.store.set("ws.fsent", sig); fstat("sentMsg", { ref: r.ref, c: "ok" }); S.toast(t("sentT")); }
-      else if (FF[r.err]) { var i = $(FF[r.err]); i.classList.add("bad"); i.focus(); fstat(r.err === "phone" ? "badPhone" : "need", { f: FL[r.err], c: "bad" }); }
+      if (r.ok) { S.store.set("ws.fsent", sig); fstat("enqMsg", { ref: r.ref, c: "ok" }); S.toast(t("sentT")); }
+      else if (FF[r.err]) { var i = $(FF[r.err]); i.classList.add("bad"); i.focus(); fstat(S.errText(r.err), { f: FL[r.err], c: "bad" }); }
       else { fstat("fail", { c: "bad" }); S.nudge($("f-send")); }
       fstate();
     });
@@ -275,9 +276,9 @@
     form.addEventListener("input", function (e) {
       formLink();
       var x = e.target, o = {};
-      Object.keys(FF).forEach(function (k) { if (FF[k] === x.id) { o[k] = x.value; if (S.meSave) S.meSave(o); } });
+      Object.keys(FF).forEach(function (k) { if (FF[k] === x.id && k !== "notes") { o[k] = x.value; if (S.meSave) S.meSave(o); } });
       if (x.classList) x.classList.remove("bad");
-      if (fst && (fst.k === "sentMsg" || fst.raw)) fstat(null);
+      if (fst && (fst.k === "enqMsg" || fst.c === "bad" || fst.raw)) fstat(null);
       fstate();
     });
     form.addEventListener("change", formLink);

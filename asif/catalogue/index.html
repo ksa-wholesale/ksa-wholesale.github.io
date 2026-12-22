@@ -10,11 +10,11 @@
 <meta name="color-scheme" content="light dark">
 <title>Catalogue | Arwa Wholesale</title>
 <link rel="icon" href="../../mark.svg">
-<link rel="stylesheet" href="../../style.css?v=12">
+<link rel="stylesheet" href="../../style.css?v=13">
 <script>(function(){var d=document.documentElement,l=null;try{l=localStorage.getItem("ws.lang")}catch(e){}if(l==="ar"){d.lang="ar";d.dir="rtl";d.classList.add("i18n");setTimeout(function(){d.classList.remove("i18n")},1500)}d.classList.add("js")})();</script>
-<script src="../../site.js?v=12" defer></script>
-<script src="../../data.js?v=12" defer></script>
-<script src="../../app.js?v=12" defer></script>
+<script src="../../site.js?v=13" defer></script>
+<script src="../../data.js?v=13" defer></script>
+<script src="../../app.js?v=13" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a[data-pre]"},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="catalogue" data-kind="arwa" data-root="../../" data-home="../" data-wa="966510381069" data-sm="asif" data-view="l">
@@ -113,11 +113,26 @@
     <ul class="qd-list" id="qd-list"></ul>
     <p class="qd-empty" id="qd-empty" data-t="qdEmpty">Your list is empty. Tap + on any product to add it.</p>
     <div class="qd-me" id="qd-me">
+      <div class="qd-bt"><span class="btl" id="qd-btl" data-t="btL">Request As</span>
+        <div class="seg" id="qd-bt" role="radiogroup" aria-labelledby="qd-btl"><button type="button" role="radio" data-bt="company" aria-checked="true" data-t="btCo">Company</button><button type="button" role="radio" data-bt="individual" aria-checked="false" data-t="btIn">Individual</button></div>
+      </div>
+      <p class="zn" id="qd-zn" data-t="zn">We require these details for ZATCA e-invoicing of companies: the name as in the CR, VAT number, CR number and national address.</p>
+      <div class="qd-two" id="qd-co">
+        <label class="w" for="qd-org"><span data-t="fCoN">Company Name (as in CR)</span><input id="qd-org" type="text" autocomplete="organization" maxlength="140"></label>
+        <label for="qd-vat" id="qd-vatw"><span data-t="fVat">VAT Number</span><input id="qd-vat" type="text" inputmode="numeric" maxlength="20" dir="ltr" autocomplete="off" placeholder="15 digits" data-tp="phVat"></label>
+        <label for="qd-cr"><span data-t="fCr">CR Number</span><input id="qd-cr" type="text" inputmode="numeric" maxlength="14" dir="ltr" autocomplete="off" placeholder="10 digits" data-tp="phCr"></label>
+        <label class="ck w" for="qd-novat"><input id="qd-novat" type="checkbox"><span data-t="fNovat">Not Registered for VAT</span></label>
+        <p class="sub2 w" data-t="fAddr">National Address</p>
+        <label for="qd-bno"><span data-t="fBno">Building No.</span><input id="qd-bno" type="text" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="off" placeholder="4 digits" data-tp="phBno"></label>
+        <label for="qd-street"><span data-t="fStreet">Street</span><input id="qd-street" type="text" autocomplete="address-line1" maxlength="140"></label>
+        <label for="qd-district"><span data-t="fDist">District</span><input id="qd-district" type="text" maxlength="80"></label>
+        <label for="qd-city"><span data-t="fc">City</span><input id="qd-city" type="text" autocomplete="address-level2" maxlength="60"></label>
+        <label for="qd-zip"><span data-t="fZip">Postal Code</span><input id="qd-zip" type="text" inputmode="numeric" maxlength="7" dir="ltr" autocomplete="postal-code" placeholder="5 digits" data-tp="phZip"></label>
+      </div>
       <div class="qd-two">
         <label for="qd-name"><span data-t="fn">Name</span><input id="qd-name" type="text" autocomplete="name" maxlength="80"></label>
-        <label for="qd-org"><span data-t="fs">Store or Company</span><input id="qd-org" type="text" autocomplete="organization" maxlength="140"></label>
-        <label for="qd-city"><span data-t="fc">City</span><input id="qd-city" type="text" autocomplete="address-level2" maxlength="60"></label>
         <label for="qd-phone"><span data-t="fp">Mobile (WhatsApp)</span><input id="qd-phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" dir="ltr"></label>
+        <label class="w" for="qd-email" id="qd-emw"><span data-t="em">E-mail</span><input id="qd-email" type="email" autocomplete="email" maxlength="140" dir="ltr"></label>
       </div>
       <label class="qd-note" for="qd-note"><span data-t="qdNote">Notes (Optional)</span><textarea id="qd-note" rows="2"></textarea></label>
       <input class="hp" id="qd-web" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
