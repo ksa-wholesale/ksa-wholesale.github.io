@@ -29,7 +29,7 @@
   };
   var TXT = {
     en: {
-      prod: "Products", lpt: "Low Price Items", lps: "Prices on Request", lpb: "Low Price", tagx: "Best Prices",
+      prod: "Products", lpt: "Low Price Items", lps: "Lowest Wholesale Prices", lpb: "Low Price", tagx: "Best Prices",
       nat: "New Arrivals", nas: "Just Arrived", nab: "New", tagn: "New",
       none: "No products found. Try another word or an item number.", one: "1 Match", found: "{n} Matches",
       more: "Showing {k} of {n} Matches", all: "See All {n} Results in the Catalogue", loading: "Loading products…",
@@ -45,7 +45,7 @@
       ],
       faq: [
         ["How Do I Order Wholesale?", "Add items to your quote list in the catalogue, add your details and tap Send Request. You can also send the list on WhatsApp, or the item numbers and quantities by e-mail. We reply with a quotation, and deliver once you confirm."],
-        ["Why Are There No Prices on the Website?", "Prices depend on the items and quantities, so we send the current prices with each quotation."],
+        ["Do the Prices Include VAT?", "No. The catalogue shows wholesale prices before VAT, per piece or per dozen as written. VAT (15%) is added in your quotation and on the tax invoice."],
         ["Is Every Item Available?", "Availability changes from week to week, so we confirm availability and the price of each item in your quotation."],
         ["Do You Deliver Outside Riyadh?", "Yes. We deliver to all regions of Saudi Arabia."],
         ["Do I Get a Tax Invoice?", "Yes. We are VAT registered (311216962600003), and every order comes with a tax invoice."]
@@ -59,7 +59,7 @@
       faq1P: ["How Do I Order Wholesale?", "Note the item numbers and quantities from the catalogue and send them to our sales team. We reply with a quotation, and deliver once you confirm."]
     },
     ar: {
-      prod: "منتج", lpt: "أصناف بأسعار منخفضة", lps: "الأسعار عند الطلب", lpb: "سعر منخفض", tagx: "أفضل الأسعار",
+      prod: "منتج", lpt: "أصناف بأسعار منخفضة", lps: "أقل أسعار الجملة", lpb: "سعر منخفض", tagx: "أفضل الأسعار",
       nat: "وصل حديثاً", nas: "وصلت للتو", nab: "جديد", tagn: "جديد",
       none: "لا توجد منتجات مطابقة. جرّب كلمة أخرى أو رقم الصنف.", one: "نتيجة واحدة", found: "{n} نتيجة",
       more: "عرض {k} من {n} نتيجة.", all: "عرض جميع النتائج ({n}) في الكتالوج", loading: "جارٍ تحميل المنتجات…",
@@ -75,7 +75,7 @@
       ],
       faq: [
         ["كيف أطلب بالجملة؟", "أضف الأصناف إلى قائمة عرض السعر في الكتالوج، وأدخل بياناتك واضغط «أرسل الطلب». ويمكنك أيضًا إرسال القائمة عبر واتساب، أو أرقام الأصناف والكميات بالبريد الإلكتروني. نرد عليك بعرض سعر، ونوصل الطلب بعد تأكيدك."],
-        ["لماذا لا تظهر الأسعار في الموقع؟", "تعتمد الأسعار على الأصناف والكميات، لذلك نرسل الأسعار الحالية مع كل عرض سعر."],
+        ["هل الأسعار شاملة الضريبة؟", "لا. يعرض الكتالوج أسعار الجملة قبل ضريبة القيمة المضافة، للحبة أو للدرزن كما هو مكتوب. تُضاف الضريبة (15%) في عرض السعر وفي الفاتورة الضريبية."],
         ["هل كل الأصناف متوفرة؟", "يتغير التوفر من أسبوع لآخر، لذلك نؤكد توفر كل صنف وسعره في عرض السعر."],
         ["هل توصلون خارج الرياض؟", "نعم، نوصل إلى جميع مناطق المملكة العربية السعودية."],
         ["هل أحصل على فاتورة ضريبية؟", "نعم، نحن مسجلون في ضريبة القيمة المضافة (311216962600003)، وكل طلب يصدر بفاتورة ضريبية."]
@@ -187,6 +187,8 @@
       code.dir = "ltr";
       a.appendChild(img(x[0], x[2], true));
       cap.appendChild(code); cap.appendChild(el("b", "", x[2]));
+      /* v14: selling price before VAT [.., price, unit] (words() writes it in the page language) */
+      if (x[3]) { var rp = el("span", "rp"); rp.setAttribute("data-v", x[3]); rp.setAttribute("data-u", x[4] || "PCS"); cap.appendChild(rp); }
       a.appendChild(cap); r.appendChild(a);
     });
     function move(dir) {
@@ -292,6 +294,12 @@
     var lw = $("low-wa");
     if (lw && S.wa) lw.href = "https://wa.me/" + S.wa + "?text=" + encodeURIComponent(T().waLow);
     $("rail").setAttribute("aria-label", T().rail);
+    d.querySelectorAll("#rail .rp").forEach(function (e) {
+      var m = S.money(e.getAttribute("data-v"), e.getAttribute("data-u"));
+      e.textContent = "";
+      e.appendChild(el("b", "", m.a)); e.lastChild.dir = "ltr";
+      e.appendChild(d.createTextNode(" " + m.t));
+    });
     if (hq.value) find();
     if (!("IntersectionObserver" in window) || !root.classList.contains("io")) return;
     var rv = new IntersectionObserver(function (list) {

@@ -1,5 +1,6 @@
 /* Wholesale catalogue page (v10 - a page of the Arwa Wholesale website): search, category chips, sort, 8 views, pages of
-   50 / 100 / 200, photo viewer (zoom, swipe, keyboard, Back closes it), quote list buttons, prices on the admin page.
+   50 / 100 / 200, photo viewer (zoom, swipe, keyboard, Back closes it), quote list buttons, selling price + VAT on every page (v14),
+   the cost on the admin page.
    The product list comes from data.js; only one page of cards is drawn at a time. Nothing is sent anywhere. */
 (function () {
   "use strict";
@@ -23,10 +24,14 @@
   /* sections after the categories: LPG = Low Price Items, NAG = New Arrivals (v12); row = [n, item no., name, section, w, h(, own
      category(, 1 = new arrival that is also a low price item))] */
   var DATA = window.WC_DATA || { groups: [], items: [] }, GROUPS = DATA.groups, LPG = DATA.lp || GROUPS.length, NAG = DATA.na || 0;
+  /* v14 (owner 22 Dec 2026): selling price before VAT - sp in the same order as the items (0 = no price yet), su = the products
+     priced per DOZ (all others per PCS) */
+  var SP = DATA.sp || [], SU = {};
+  Object.keys(DATA.su || {}).forEach(function (u) { DATA.su[u].forEach(function (n) { SU[n] = u; }); });
   var cards = DATA.items.map(function (r, i) {
     var g2 = r[6] || r[3], gn = GROUPS[g2 - 1] || ["", ""], gl = GROUPS[r[3] - 1] || ["", ""], gp = GROUPS[LPG - 1] || ["", ""], fn = ("000" + r[0]).slice(-4) + ".webp";
     var c = { n: r[0], i: i, g: r[3], g2: g2, lp: r[3] === LPG || r[7] === 1, na: r[3] === NAG, cd: r[1], en: r[2], cen: gn[0], car: gn[1], w: r[4], h: r[5],
-      img: P + "i/" + fn, th: P + "t/" + fn, el: null, a: null };
+      img: P + "i/" + fn, th: P + "t/" + fn, el: null, a: null, sp: +SP[i] || 0, su: SU[r[0]] || "PCS" };
     c.key = norm(c.cd + " " + c.cd.replace(/-/g, "") + " " + c.en + " " + c.cen + " " + c.car + (r[6] ? " " + gl[0] + " " + gl[1] : "") +
       (r[7] === 1 ? " " + gp[0] + " " + gp[1] : ""));
     return c;
@@ -40,8 +45,10 @@
   function priceOf(c) { var p = PR && PR[c.n]; if ((c.lp && PRV < 2) || (c.na && PRV < 3)) return null; return p && p[0] === c.cd ? p : null; }
   function priceHtml(c) {
     var p = priceOf(c);
-    return p ? '<p class="pr" dir="ltr"><span class="pp"><b>' + esc(p[1]) + '</b> / ' + esc(p[2]) + '</span><span class="pq">PCS ' + esc(p[3]) + '</span></p>' : "";
+    return p ? '<p class="pr" dir="ltr"><span class="pp">Cost <b>' + esc(p[1]) + '</b> / ' + esc(p[2]) + '</span><span class="pq">PCS ' + esc(p[3]) + '</span></p>' : "";
   }
+  function spInner(c) { var m = S.money(c.sp, c.su); return '<b dir="ltr">' + esc(m.a) + '</b> <span>' + esc(m.t) + '</span>'; }
+  function spHtml(c) { return c.sp ? '<p class="sp">' + spInner(c) + '</p>' : ""; }
   var terms = [];
   function hl(text) {
     var s = esc(text);
@@ -66,7 +73,7 @@
     li.setAttribute("data-n", c.n);
     li.innerHTML = '<a class="ph" href="' + esc(c.img) + '"><img src="' + esc(c.th) + '" width="' + c.w + '" height="' + c.h +
       '" loading="lazy" decoding="async" alt="' + esc(c.cd + " " + c.en) + '"></a>' + (c.na ? '<span class="lpb nab">' + esc(t("naBadge")) + '</span>' : c.lp ? '<span class="lpb">' + esc(t("lpBadge")) + '</span>' : "") +
-      '<div class="nm"><p class="cd">' + esc(c.cd) + '</p><p class="en">' + esc(c.en) + '</p>' + priceHtml(c) +
+      '<div class="nm"><p class="cd">' + esc(c.cd) + '</p><p class="en">' + esc(c.en) + '</p>' + spHtml(c) + priceHtml(c) +
       '<p class="cc"><span class="le">' + esc(c.cen) + '</span><span class="la" lang="ar">' + esc(c.car) + '</span></p></div>' +
       (QUOTE ? '<button type="button" class="qa" aria-pressed="false">' + IC_PLUS + '</button>' : "");
     var img = li.querySelector("img");
@@ -372,7 +379,7 @@
 
   /* ---- photo viewer (dialog) ---- */
   var lb = $("lb"), lbFig = $("lbfig"), lbImg = $("lbimg"), lbCdT = $("lbcdt"), lbCd = $("lbcd"), lbEn = $("lben"), lbCt = $("lbct"), lbLp = $("lblp"), lbNa = $("lbna"),
-    lbN = $("lbn"), lbPrev = $("lbprev"), lbNext = $("lbnext"), lbClose = $("lbx"), lbWa = $("lbwa"), lbPr = $("lbpr"), lbAdd = $("lbadd"), lbQty = $("lbqty");
+    lbN = $("lbn"), lbPrev = $("lbprev"), lbNext = $("lbnext"), lbClose = $("lbx"), lbWa = $("lbwa"), lbPr = $("lbpr"), lbSp = $("lbsp"), lbAdd = $("lbadd"), lbQty = $("lbqty");
   var cur = -1, pushed = false, zoomed = false;
   function setZoom(on, x, y) {
     zoomed = on;
@@ -398,7 +405,8 @@
     lbCt.textContent = S.lang() === "ar" ? c.car : c.cen;
     lbLp.hidden = !c.lp;
     if (lbNa) lbNa.hidden = !c.na;
-    if (lbPr) { var p = priceOf(c); lbPr.hidden = !p; lbPr.textContent = p ? p[1] + " / " + p[2] + "  \u00b7  PCS " + p[3] : ""; }
+    if (lbSp) { lbSp.hidden = !c.sp; lbSp.innerHTML = c.sp ? spInner(c) : ""; }
+    if (lbPr) { var p = priceOf(c); lbPr.hidden = !p; lbPr.textContent = p ? "Cost " + p[1] + " / " + p[2] + "  \u00b7  PCS " + p[3] : ""; }
     lbN.textContent = fmt(cur + 1) + " / " + fmt(seq.length);
     lbPrev.disabled = cur <= 0; lbNext.disabled = cur >= seq.length - 1;
     if (lbWa && S.wa) lbWa.href = "https://wa.me/" + S.wa + "?text=" + encodeURIComponent(t("waItem", { cd: c.cd, en: c.en }));
@@ -509,7 +517,13 @@
   /* ---- language: words drawn by this script ---- */
   S.on(function () {
     sortOptions();
-    cards.forEach(function (c) { if (c.el) { var b = c.el.querySelector(".lpb"); if (b) b.textContent = t(c.na ? "naBadge" : "lpBadge"); qaState(c); } });
+    cards.forEach(function (c) {
+      if (!c.el) return;
+      var b = c.el.querySelector(".lpb"), sp = c.el.querySelector(".sp span");
+      if (b) b.textContent = t(c.na ? "naBadge" : "lpBadge");
+      if (sp) sp.textContent = S.money(c.sp, c.su).t;
+      qaState(c);
+    });
     countText(); pager(pgTop, true); pager(pgBot, false);
     if (lb.open && seq[cur]) showLB();
     chipEnds();
