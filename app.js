@@ -1,7 +1,8 @@
 /* Wholesale catalogue page (v10 - a page of the Arwa Wholesale website): search, category chips, sort, 8 views, pages of
    50 / 100 / 200, photo viewer (zoom, swipe, keyboard, Back closes it), quote list buttons, selling price + VAT on every page (v14),
-   the cost on the admin page.
-   The product list comes from data.js; only one page of cards is drawn at a time. Nothing is sent anywhere. */
+   the cost on the admin page. v15 (owner 22 Dec 2026): quantity + Add on every card (like the medical site), "Ask Price" for a
+   product with no price yet, the size printed on the supplier's photo.
+   The product list comes from data.js; only one page of cards is drawn at a time. Nothing is sent from this file (site.js sends). */
 (function () {
   "use strict";
   var d = document, root = d.documentElement, body = d.body, S = window.SITE;
@@ -19,6 +20,9 @@
   var P = main.getAttribute("data-p") || "";
   var QUOTE = S.quote && S.quote.on;
   var IC_PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  var IC_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  var IC_RULER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 16.5 16.5 3.5l4 4-13 13z"/><path d="m7.5 12.5 2 2M10.5 9.5l2 2M13.5 6.5l2 2"/></svg>';
+  var ASK = !!S.ask;
 
   /* ---- the products ---- */
   /* sections after the categories: LPG = Low Price Items, NAG = New Arrivals (v12); row = [n, item no., name, section, w, h(, own
@@ -27,11 +31,16 @@
   /* v14 (owner 22 Dec 2026): selling price before VAT - sp in the same order as the items (0 = no price yet), su = the products
      priced per DOZ (all others per PCS) */
   var SP = DATA.sp || [], SU = {};
+  /* v15: the size printed on the supplier's photo {n: "10×18 cm · 300 ml"} (none printed = no entry) */
+  var SZ = DATA.sz || {}, SZ_AR = { cm: "سم", mm: "مم", m: "م", ml: "مل", L: "لتر", g: "جم", kg: "كجم", in: "إنش", lights: "ضوء", yd: "ياردة", mic: "ميكرون", oz: "أونصة" };
+  // Arabic: units in Arabic, and each number group kept left to right (14.5×7 stays 14.5×7, not 7×14.5)
+  function szText(s) { return S.lang() === "ar" ? s.replace(/\b(cm|mm|ml|kg|g|m|L|in|lights|yd|mic|oz)\b/g, function (u) { return SZ_AR[u]; })
+    .replace(/\d[\d.×\/–-]*\d|\d/g, function (d) { return "\u2066" + d + "\u2069"; }) : s; }
   Object.keys(DATA.su || {}).forEach(function (u) { DATA.su[u].forEach(function (n) { SU[n] = u; }); });
   var cards = DATA.items.map(function (r, i) {
     var g2 = r[6] || r[3], gn = GROUPS[g2 - 1] || ["", ""], gl = GROUPS[r[3] - 1] || ["", ""], gp = GROUPS[LPG - 1] || ["", ""], fn = ("000" + r[0]).slice(-4) + ".webp";
     var c = { n: r[0], i: i, g: r[3], g2: g2, lp: r[3] === LPG || r[7] === 1, na: r[3] === NAG, cd: r[1], en: r[2], cen: gn[0], car: gn[1], w: r[4], h: r[5],
-      img: P + "i/" + fn, th: P + "t/" + fn, el: null, a: null, sp: +SP[i] || 0, su: SU[r[0]] || "PCS" };
+      img: P + "i/" + fn, th: P + "t/" + fn, el: null, a: null, sp: +SP[i] || 0, su: SU[r[0]] || "PCS", sz: SZ[r[0]] || "" };
     c.key = norm(c.cd + " " + c.cd.replace(/-/g, "") + " " + c.en + " " + c.cen + " " + c.car + (r[6] ? " " + gl[0] + " " + gl[1] : "") +
       (r[7] === 1 ? " " + gp[0] + " " + gp[1] : ""));
     return c;
@@ -48,7 +57,19 @@
     return p ? '<p class="pr" dir="ltr"><span class="pp">Cost <b>' + esc(p[1]) + '</b> / ' + esc(p[2]) + '</span><span class="pq">PCS ' + esc(p[3]) + '</span></p>' : "";
   }
   function spInner(c) { var m = S.money(c.sp, c.su); return '<b dir="ltr">' + esc(m.a) + '</b> <span>' + esc(m.t) + '</span>'; }
-  function spHtml(c) { return c.sp ? '<p class="sp">' + spInner(c) + '</p>' : ""; }
+  /* no price yet: "Ask Price" where the page can send (else an empty cell, so the Details columns stay in line) */
+  function spHtml(c) {
+    if (c.sp) return '<p class="sp">' + spInner(c) + '</p>';
+    return ASK ? '<p class="sp ask"><button type="button" class="askp">' + esc(t("askP")) + '</button></p>' : '<p class="sp"></p>';
+  }
+  function szHtml(c) { return c.sz ? '<p class="sz">' + IC_RULER + '<span dir="auto">' + esc(szText(c.sz)) + '</span></p>' : '<p class="sz"></p>'; }
+  /* quantity + Add (cartons; the unit can be changed in the viewer and the quote list) */
+  function footHtml() {
+    return '<div class="cf"><div class="cq"><button type="button" class="cqb" data-d="-1" aria-label="\u2212">\u2212</button>' +
+      '<input type="number" min="1" max="99999" value="1" inputmode="numeric" aria-label="' + esc(t("qtyL")) + '"><span class="cu"></span>' +
+      '<button type="button" class="cqb" data-d="1" aria-label="+">+</button></div>' +
+      '<button type="button" class="cadd" aria-pressed="false">' + IC_PLUS + IC_OK + '<span></span></button></div>';
+  }
   var terms = [];
   function hl(text) {
     var s = esc(text);
@@ -60,11 +81,16 @@
   }
   function qaState(c) {
     if (!c.el || !QUOTE) return;
-    var b = c.el.querySelector(".qa"), on = S.quote.has(c.n);
-    b.classList.toggle("on", on);
-    b.setAttribute("aria-pressed", on ? "true" : "false");
-    b.setAttribute("aria-label", (on ? t("inList") : t("addShort")) + " " + c.cd);
-    b.title = on ? t("inList") : t("addShort");
+    var b = c.el.querySelector(".qa"), a = c.el.querySelector(".cadd"), on = S.quote.has(c.n), lab = (on ? t("inList") : t("addShort")) + " " + c.cd;
+    [b, a].forEach(function (x) {
+      x.classList.toggle("on", on);
+      x.setAttribute("aria-pressed", on ? "true" : "false");
+      x.setAttribute("aria-label", lab);
+      x.title = on ? t("inList") : t("addShort");
+    });
+    a.lastChild.textContent = t(on ? "inListS" : "add");
+    if (on) c.el.querySelector(".cq input").value = S.quote.qty(c.n);
+    c.el.querySelector(".cu").textContent = t("u_" + (on ? S.quote.unit(c.n) : "ctn") + "S");
   }
   function cardEl(c) {
     if (c.el) return c.el;
@@ -73,9 +99,9 @@
     li.setAttribute("data-n", c.n);
     li.innerHTML = '<a class="ph" href="' + esc(c.img) + '"><img src="' + esc(c.th) + '" width="' + c.w + '" height="' + c.h +
       '" loading="lazy" decoding="async" alt="' + esc(c.cd + " " + c.en) + '"></a>' + (c.na ? '<span class="lpb nab">' + esc(t("naBadge")) + '</span>' : c.lp ? '<span class="lpb">' + esc(t("lpBadge")) + '</span>' : "") +
-      '<div class="nm"><p class="cd">' + esc(c.cd) + '</p><p class="en">' + esc(c.en) + '</p>' + spHtml(c) + priceHtml(c) +
+      '<div class="nm"><p class="cd">' + esc(c.cd) + '</p><p class="en">' + esc(c.en) + '</p>' + szHtml(c) + spHtml(c) + priceHtml(c) +
       '<p class="cc"><span class="le">' + esc(c.cen) + '</span><span class="la" lang="ar">' + esc(c.car) + '</span></p></div>' +
-      (QUOTE ? '<button type="button" class="qa" aria-pressed="false">' + IC_PLUS + '</button>' : "");
+      (QUOTE ? '<button type="button" class="qa" aria-pressed="false">' + IC_PLUS + '</button>' + footHtml() : "");
     var img = li.querySelector("img");
     if (img.complete && img.naturalWidth) li.classList.add("ld");
     else {
@@ -379,7 +405,8 @@
 
   /* ---- photo viewer (dialog) ---- */
   var lb = $("lb"), lbFig = $("lbfig"), lbImg = $("lbimg"), lbCdT = $("lbcdt"), lbCd = $("lbcd"), lbEn = $("lben"), lbCt = $("lbct"), lbLp = $("lblp"), lbNa = $("lbna"),
-    lbN = $("lbn"), lbPrev = $("lbprev"), lbNext = $("lbnext"), lbClose = $("lbx"), lbWa = $("lbwa"), lbPr = $("lbpr"), lbSp = $("lbsp"), lbAdd = $("lbadd"), lbQty = $("lbqty");
+    lbN = $("lbn"), lbPrev = $("lbprev"), lbNext = $("lbnext"), lbClose = $("lbx"), lbWa = $("lbwa"), lbPr = $("lbpr"), lbSp = $("lbsp"), lbAdd = $("lbadd"), lbQty = $("lbqty"),
+    lbSz = $("lbsz");
   var cur = -1, pushed = false, zoomed = false;
   function setZoom(on, x, y) {
     zoomed = on;
@@ -405,7 +432,11 @@
     lbCt.textContent = S.lang() === "ar" ? c.car : c.cen;
     lbLp.hidden = !c.lp;
     if (lbNa) lbNa.hidden = !c.na;
-    if (lbSp) { lbSp.hidden = !c.sp; lbSp.innerHTML = c.sp ? spInner(c) : ""; }
+    if (lbSp) {
+      lbSp.hidden = !c.sp && !ASK;
+      lbSp.innerHTML = c.sp ? spInner(c) : ASK ? '<button type="button" class="btn ghost askp">' + esc(t("askP")) + '</button>' : "";
+    }
+    if (lbSz) { lbSz.hidden = !c.sz; lbSz.innerHTML = c.sz ? '<span>' + esc(t("szL")) + '</span> <b dir="auto">' + esc(szText(c.sz)) + '</b>' : ""; }
     if (lbPr) { var p = priceOf(c); lbPr.hidden = !p; lbPr.textContent = p ? "Cost " + p[1] + " / " + p[2] + "  \u00b7  PCS " + p[3] : ""; }
     lbN.textContent = fmt(cur + 1) + " / " + fmt(seq.length);
     lbPrev.disabled = cur <= 0; lbNext.disabled = cur >= seq.length - 1;
@@ -456,6 +487,10 @@
   lbClose.addEventListener("click", function () { closeLB(false); });
   lbPrev.addEventListener("click", function () { step(-1); });
   lbNext.addEventListener("click", function () { step(1); });
+  if (lbSp) lbSp.addEventListener("click", function (e) {
+    var c = seq[cur];
+    if (c && ASK && e.target.closest(".askp")) S.ask(c, lbQty ? lbQty.value : 1, lbU ? lbU.value() : "ctn");
+  });
   lbCd.addEventListener("click", function () { var c = seq[cur]; if (c) S.copy(c.cd).then(function (ok) { S.toast(ok ? t("copied") : t("nocopy")); }); });
   if (lbAdd) {
     var lbU = S.uomBox("ctn", function () {});
@@ -500,11 +535,45 @@
       qaState(c);
       return;
     }
+    var cf = e.target.closest(".cf");
+    if (cf) {
+      var qb = e.target.closest(".cqb"), inp = cf.querySelector("input");
+      if (qb) {
+        var v = Math.max(1, Math.min(99999, (parseInt(inp.value, 10) || 1) + (+qb.getAttribute("data-d"))));
+        inp.value = v;
+        if (S.quote.has(c.n)) S.quote.add(c, v, S.quote.unit(c.n), true);
+      } else if (e.target.closest(".cadd")) {
+        if (S.quote.has(c.n)) S.quote.toggle(c); else S.quote.add(c, inp.value, "ctn");
+        qaState(c);
+      }
+      return;
+    }
+    if (e.target.closest(".askp")) {
+      e.preventDefault();
+      var ci = li.querySelector(".cq input");
+      S.ask(c, ci ? ci.value : 1, "ctn");
+      return;
+    }
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     openLB(c);
   });
   if (QUOTE) S.quote.onchange(function () { cards.forEach(function (c) { if (c.el) qaState(c); }); if (lb.open) lbBtn(); });
+  /* a quantity typed on a card: kept for Add, or changes the list at once when the item is already in it */
+  main.addEventListener("change", function (e) {
+    var inp = e.target.closest(".cq input");
+    if (!inp) return;
+    var c = byEl.get(inp.closest("li.card")), v = Math.max(1, Math.min(99999, parseInt(inp.value, 10) || 1));
+    inp.value = v;
+    if (c && S.quote.has(c.n)) S.quote.add(c, v, S.quote.unit(c.n), true);
+  });
+  main.addEventListener("keydown", function (e) {
+    var inp = e.key === "Enter" && e.target.closest(".cq input");
+    if (!inp) return;
+    e.preventDefault();
+    var c = byEl.get(inp.closest("li.card"));
+    if (c && !S.quote.has(c.n)) { S.quote.add(c, inp.value, "ctn"); qaState(c); } else inp.blur();
+  });
 
   /* ---- keyboard ---- */
   d.addEventListener("keydown", function (e) {
@@ -519,9 +588,11 @@
     sortOptions();
     cards.forEach(function (c) {
       if (!c.el) return;
-      var b = c.el.querySelector(".lpb"), sp = c.el.querySelector(".sp span");
+      var b = c.el.querySelector(".lpb"), sp = c.el.querySelector(".sp span"), ab = c.el.querySelector(".askp"), sz = c.el.querySelector(".sz span");
       if (b) b.textContent = t(c.na ? "naBadge" : "lpBadge");
       if (sp) sp.textContent = S.money(c.sp, c.su).t;
+      if (ab) ab.textContent = t("askP");
+      if (sz) sz.textContent = szText(c.sz);
       qaState(c);
     });
     countText(); pager(pgTop, true); pager(pgBot, false);

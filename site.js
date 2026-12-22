@@ -2,7 +2,9 @@
    Language (English / Arabic, saved), header (shrink, hide on scroll down in the catalogue, phone menu), search palette,
    quote list (saved in this browser), toasts, effects (spotlight, tilt, magnetic buttons, counters, word reveal, scroll reveal
    fallback), back to top. 21 Dec 2026: on a salesman's pages (body data-sm) "Send Request" sends the quote list / enquiry form
-   to erppluss (CRM Lead + Opportunity for that salesman), only when the visitor taps it; WhatsApp stays as the second way. */
+   to erppluss (CRM Lead + Opportunity for that salesman), only when the visitor taps it; WhatsApp stays as the second way.
+   22 Dec 2026 (owner): the main site has the quote list too (data-sm="main": erppluss only, no WhatsApp or personal contact),
+   and a product with no price yet has "Ask Price" (name + mobile -> erppluss, kind=price: a Lead with a ToDo and a bell). */
 (function () {
   "use strict";
   var d = document, root = d.documentElement, body = d.body;
@@ -46,7 +48,11 @@
       enqMsg: "Thank you. Your enquiry {ref} has reached our sales team. We will call you or reply by e-mail.",
       fail: "Could not send right now. Please send it on WhatsApp instead.",
       mN: "Name", mS: "Store or company", mC: "City",
-      sar: "SAR", vat: "+ VAT", u1_PCS: "PCS", u1_DOZ: "DOZ"
+      sar: "SAR", vat: "+ VAT", u1_PCS: "PCS", u1_DOZ: "DOZ",
+      add: "Add", inListS: "Added", u_ctnS: "CTN", u_pcsS: "PCS", askP: "Ask Price", szL: "Size",
+      apMsg: "Thank you. Your request {ref} has reached our sales team. We will call you with the price.",
+      apAlready: "Your price request for this item has been sent. We will call you soon.",
+      failP: "Could not send right now. Please try again in a few minutes."
     },
     ar: {
       skip: "تخطَّ إلى المحتوى", brand: "أروى", tag: "مورّد بالجملة", nBrand: "كتالوج الجملة", nTag: "مجموعة المنتجات", nAdmin: "الإدارة · الأسعار",
@@ -88,6 +94,11 @@
       fsO: "المتجر أو الشركة (اختياري)", fReq: "أرسل الاستفسار",
       fail: "تعذّر الإرسال الآن. يرجى إرساله عبر واتساب.",
       mN: "الاسم", mS: "المتجر أو الشركة", mC: "المدينة", sar: "ر.س", vat: "+ الضريبة", u1_PCS: "حبة", u1_DOZ: "درزن",
+      add: "أضف", inListS: "في القائمة", u_ctnS: "كرتون", u_pcsS: "حبة", askP: "اسأل عن السعر", szL: "المقاس", hSz: "المقاس",
+      apH: "اطلب السعر", apSub: "اترك اسمك ورقم جوالك، وسيتصل بك فريق المبيعات بسعر هذا الصنف.", apQ: "الكمية المطلوبة", apReq: "أرسل طلب السعر",
+      apMsg: "شكرًا لك. وصل طلبك {ref} إلى فريق المبيعات، وسنتصل بك بالسعر.",
+      apAlready: "تم إرسال طلب السعر لهذا الصنف، وسنتصل بك قريبًا.",
+      failP: "تعذّر الإرسال الآن. يرجى المحاولة بعد دقائق.",
       qHello: "مرحبًا، أرغب في عرض سعر بالجملة لهذه الأصناف:", qLine: "{i}. {cd} – {en} – الكمية: {q} {u}", qNote: "ملاحظات",
       uomL: "الوحدة", u_ctn: "كرتون", u_pcs: "حبة", u_ctnN: "كرتون", u_pcsN: "حبة",
       waItem: "مرحبًا، أرغب في الصنف رقم {cd} – {en} من كتالوج الجملة.",
@@ -307,6 +318,10 @@
       if (!emailOk(f.email)) return "email";
       return s("notes").length < 2 ? "notes" : "";
     }
+    if (kind === "price") {
+      if (s("name").length < 2) return "name";
+      return n < 9 || n > 15 ? "phone" : "";
+    }
     if (!co && f.ctype !== "individual") return "ctype";
     if (co) {
       if (s("org").length < 2) return "org";
@@ -323,7 +338,7 @@
     return co && !emailOk(f.email) ? "email" : "";
   }
   function errText(err) { return ERRM[err] || "need"; }
-  /* kind = "quote" | "enquiry"; f = the form; a promise of {ok: 1, ref} or {ok: 0, err: <field> | "net"} */
+  /* kind = "quote" | "enquiry" | "price"; f = the form; a promise of {ok: 1, ref} or {ok: 0, err: <field> | "net"} */
   function send(kind, f, items) {
     var bad = check(kind, f);
     if (bad) return Promise.resolve({ ok: 0, err: bad });
@@ -331,10 +346,11 @@
     var b = new URLSearchParams(), keys;
     b.set("sm", SM); b.set("kind", kind); b.set("lang", lang); b.set("src", SRC);
     if (kind === "enquiry") keys = ["name", "phone", "email", "org", "notes"];
+    else if (kind === "price") keys = ["name", "phone"];
     else if (f.ctype === "company") keys = ["name", "phone", "notes", "org", "vat", "cr", "bno", "street", "district", "city", "zip", "email"];
     else keys = ["name", "phone", "notes"];
     keys.forEach(function (k) { b.set(k, String(k === "phone" ? ascii(f[k]) : f[k] || "").trim()); });
-    if (kind !== "enquiry") {
+    if (kind === "quote") {
       b.set("ctype", f.ctype);
       if (f.ctype === "company" && f.novat) { b.set("novat", "1"); b.set("vat", ""); }
     }
@@ -459,16 +475,16 @@
     });
     $("qd-empty").hidden = Q.length > 0;
     ["qd-send", "qd-copy", "qd-clear"].forEach(function (id) { var b = $(id); if (b) b.classList.toggle("dis", !Q.length); });
-    $("qd-send").setAttribute("aria-disabled", Q.length ? "false" : "true");
+    if ($("qd-send")) $("qd-send").setAttribute("aria-disabled", Q.length ? "false" : "true");
     qlink();
   }
   var quote = {
     on: !!qd,
     has: function (n) { return qfind(n) >= 0; },
-    add: function (it, q, u) {
+    add: function (it, q, u, quiet) {
       var k = qfind(it.n);
-      q = Math.max(1, parseInt(q, 10) || 1);
-      if (k >= 0) { Q[k].q = q; if (u) Q[k].u = uOf(u); qsave(); toast(t("updated")); }
+      q = Math.max(1, Math.min(99999, parseInt(q, 10) || 1));
+      if (k >= 0) { Q[k].q = q; if (u) Q[k].u = uOf(u); qsave(); if (!quiet) toast(t("updated")); return; }
       else { Q.push({ n: it.n, cd: it.cd, en: it.en, q: q, u: uOf(u) }); qsave(); toast(t("added")); }
       if (dq && !reduce) { dq.classList.remove("bump"); void dq.offsetWidth; dq.classList.add("bump"); }
     },
@@ -528,17 +544,75 @@
         if (r.ok) { store.set("ws.sent", sig); qstat("sentMsg", { ref: r.ref, c: "ok" }); toast(t("sentT")); }
         else if (QF[r.err]) { var i = $(QF[r.err]); i.classList.add("bad"); i.focus(); qstat(errText(r.err), { f: ME_L[r.err], c: "bad" }); }
         else if (r.err === "ctype") { qstat("badType", { c: "bad" }); }
-        else { qstat("fail", { c: "bad" }); nudge($("qd-send")); }
+        else { qstat(WA ? "fail" : "failP", { c: "bad" }); nudge($("qd-send")); }
         qstate();
       });
     });
-    $("qd-send").addEventListener("click", function (e) { if (!Q.length) e.preventDefault(); });
-    $("qd-copy").addEventListener("click", function () { if (Q.length) copy(qmsg()).then(function (ok) { toast(ok ? t("listCopied") : t("nocopy")); }); });
+    if ($("qd-send")) $("qd-send").addEventListener("click", function (e) { if (!Q.length) e.preventDefault(); });
+    if ($("qd-copy")) $("qd-copy").addEventListener("click", function () { if (Q.length) copy(qmsg()).then(function (ok) { toast(ok ? t("listCopied") : t("nocopy")); }); });
     $("qd-clear").addEventListener("click", function () { if (!Q.length) return; Q = []; $("qd-note").value = ""; store.set("ws.qnote", ""); qsave(); toast(t("cleared")); });
     window.addEventListener("storage", function (e) {
       if (e.key !== "ws.quote") return;
       try { Q = JSON.parse(e.newValue || "[]") || []; } catch (err) { Q = []; }
       qsubs.forEach(function (fn) { fn(); }); renderQuote();
+    });
+  }
+
+  /* ---------------------------------------------------------------- ask price
+     22 Dec 2026 (owner): a product with no price yet shows "Ask Price"; name + mobile (and the quantity) go to erppluss as
+     kind=price - a Lead with a ToDo and a bell for the salesman, the mobile number in the bell. One request per item per visit. */
+  var ap = SM ? $("ap") : null, apIt = null, apQ = 1, apQB = null, apU = null, apBusy = false, apDone = {};
+  function apMsg(k, o) {
+    var p = $("ap-msg");
+    p.textContent = k ? t(k, o || {}) : "";
+    p.className = "qd-msg" + (o && o.c ? " " + o.c : "");
+  }
+  function apState() {
+    var b = $("ap-req"), off = apBusy || !apIt || !!apDone[apIt.cd];
+    b.classList.toggle("dis", off);
+    b.setAttribute("aria-disabled", off ? "true" : "false");
+  }
+  function askPrice(it, q, u) {
+    apIt = it;
+    var im = $("ap-img");
+    im.src = thumb(it.n); im.alt = it.cd;
+    $("ap-cd").textContent = it.cd; $("ap-en").textContent = it.en;
+    apQ = Math.max(1, Math.min(99999, parseInt(q, 10) || 1));
+    apQB.querySelector("input").value = apQ;
+    apU.set(u || "ctn");
+    var m = me();
+    ["name", "phone"].forEach(function (k) { var i = $("ap-" + k); i.classList.remove("bad"); if (!i.value && m[k]) i.value = m[k]; });
+    if (apDone[it.cd]) apMsg("apAlready", { c: "ok" }); else apMsg(null);
+    apState();
+    openModal(ap);
+    var f = !$("ap-name").value ? $("ap-name") : !$("ap-phone").value ? $("ap-phone") : $("ap-req");
+    setTimeout(function () { try { f.focus(); } catch (e) { /* ignore */ } }, 60);
+  }
+  if (ap) {
+    wireModal(ap, ap.querySelector(".qd-in"));
+    apQB = qtyBox(1, function (v) { apQ = v; });
+    apU = uomBox("ctn", function () {});
+    $("ap-qw").appendChild(apQB); $("ap-qw").appendChild(apU);
+    $("ap-x").addEventListener("click", function () { closeModal(ap); });
+    ["name", "phone"].forEach(function (k) {
+      var i = $("ap-" + k);
+      i.addEventListener("input", function () { i.classList.remove("bad"); var o = {}; o[k] = i.value; meSave(o); });
+    });
+    $("ap-req").addEventListener("click", function () {
+      if (!apIt || apBusy || apDone[apIt.cd]) return;
+      var it = apIt, f = { name: $("ap-name").value.trim(), phone: $("ap-phone").value.trim(), web: $("ap-web").value };
+      apBusy = true; apState(); apMsg("sending");
+      send("price", f, [{ c: it.cd, q: apQ, u: apU.value() }]).then(function (r) {
+        apBusy = false;
+        if (r.ok) { apDone[it.cd] = 1; if (apIt === it) apMsg("apMsg", { ref: r.ref ? "\u2066" + r.ref + "\u2069" : "", c: "ok" }); toast(t("sentT")); }
+        else if (r.err === "name" || r.err === "phone") {
+          var i = $("ap-" + r.err);
+          i.classList.add("bad"); i.focus();
+          apMsg(r.err === "phone" ? "badPhone" : "need", { f: t("fn"), c: "bad" });
+        }
+        else apMsg(WA ? "fail" : "failP", { c: "bad" });
+        apState();
+      });
     });
   }
 
@@ -724,7 +798,7 @@
     t: t, lang: function () { return lang; }, on: function (fn) { subs.push(fn); }, norm: norm, num: num, toast: toast, copy: copy,
     quote: quote, wa: WA, kind: KIND, page: PAGE, root: ROOT, home: HOME, reduce: reduce, open: openModal, close: closeModal, wire: wireModal,
     qtyBox: qtyBox, uomBox: uomBox, index: index, search: search, thumb: thumb, catUrl: CATURL, el: el,
-    send: send, me: me, meSave: meSave, store: store, nudge: nudge, errText: errText, money: money
+    send: send, me: me, meSave: meSave, store: store, nudge: nudge, errText: errText, money: money, ask: ap ? askPrice : null
   };
   setLang(lang, false);
   root.classList.remove("i18n");

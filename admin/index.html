@@ -10,13 +10,13 @@
 <meta name="color-scheme" content="light dark">
 <title>Wholesale Catalogue | كتالوج الجملة</title>
 <link rel="icon" href="../favicon.png">
-<link rel="stylesheet" href="../style.css?v=14">
+<link rel="stylesheet" href="../style.css?v=15">
 <script>(function(){var d=document.documentElement,l=null;try{l=localStorage.getItem("ws.lang")}catch(e){}if(l==="ar"){d.lang="ar";d.dir="rtl";d.classList.add("i18n");setTimeout(function(){d.classList.remove("i18n")},1500)}d.classList.add("js")})();</script>
-<script src="../site.js?v=14" defer></script>
-<script src="../data.js?v=14" defer></script>
-<script src="../app.js?v=14" defer></script>
+<script src="../site.js?v=15" defer></script>
+<script src="../data.js?v=15" defer></script>
+<script src="../app.js?v=15" defer></script>
 <script src="prices.js?v=f088f1bc6b" defer></script>
-<script src="admin.js?v=14" defer></script>
+<script src="admin.js?v=15" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a[data-pre]"},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="catalogue" data-kind="admin" data-root="../" data-view="l">
@@ -57,7 +57,7 @@
   </div>
   <div class="wrap lw2">
     <div class="ltop"><p class="cnt" id="cnt" aria-live="polite"></p><div class="pager" id="pg-top"></div></div>
-    <div class="dhead" id="dhead"><span class="h-ph"></span><button type="button" data-col="code" data-t="hCode">Item No.</button><button type="button" data-col="en" data-t="hName">Name</button><span class="h-sp" data-t="hSp">Price</span><span class="h-pr" data-t="hPr">Cost · PCS</span><button type="button" data-col="cat" data-t="hCat">Category</button><span class="h-q"></span></div>
+    <div class="dhead" id="dhead"><span class="h-ph"></span><button type="button" data-col="code" data-t="hCode">Item No.</button><button type="button" data-col="en" data-t="hName">Name</button><span class="h-sz" data-t="hSz">Size</span><span class="h-sp" data-t="hSp">Price</span><span class="h-pr" data-t="hPr">Cost · PCS</span><button type="button" data-col="cat" data-t="hCat">Category</button><span class="h-q"></span></div>
     <div id="list" class="list"></div>
     <div class="pager pager-b" id="pg-bot"></div>
     <noscript><p class="nojs">Please turn on JavaScript to see the products · <span lang="ar" dir="rtl">يرجى تفعيل جافاسكربت لعرض المنتجات</span></p></noscript>
@@ -75,6 +75,7 @@
       <p class="lb-ct" id="lbct"></p>
       <p class="lb-lp lb-na" id="lbna" hidden data-t="naLong">New Arrival</p>
       <p class="lb-lp" id="lblp" hidden data-t="lpBadge">Low Price</p>
+      <p class="lbsz" id="lbsz" hidden></p>
       <p class="lbsp" id="lbsp" hidden></p><p class="lbpr" id="lbpr" dir="ltr" hidden></p><p class="lb-hint" data-t="lbHint">Swipe or Use the Arrow Keys</p>
     </div>
   </div>

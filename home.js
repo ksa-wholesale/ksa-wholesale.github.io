@@ -6,7 +6,7 @@
   if (!S || !WS) return;
   var $ = function (id) { return d.getElementById(id); }, el = S.el, t = S.t, num = S.num;
   var CAT = "catalogue/";
-  var PUB = !S.wa;   /* main site: no WhatsApp / e-mail / quote list, customers order through our sales team */
+  var PUB = !S.wa;   /* main site: no WhatsApp / e-mail; the quote list is sent from the website (22 Dec 2026) */
   function pic(n) { return S.thumb(n); }
   function img(n, alt, lazy) {
     var i = el("img");
@@ -51,12 +51,12 @@
         ["Do I Get a Tax Invoice?", "Yes. We are VAT registered (311216962600003), and every order comes with a tax invoice."]
       ],
       roadP: [
-        ["Choose Your Items", "Browse the catalogue and note the item numbers you need."],
-        ["Send Your List", "Send the item numbers and the quantity of each item to our sales team."],
+        ["Choose Your Items", "Browse the catalogue and add items to your quote list with the quantity of each."],
+        ["Send Your List", "Open your quote list, add your details and tap Send Request."],
         ["Get Your Quotation", "We confirm availability and the price of each item, with the total including VAT."],
         ["Confirm and Receive", "We deliver the whole order to your shop."]
       ],
-      faq1P: ["How Do I Order Wholesale?", "Note the item numbers and quantities from the catalogue and send them to our sales team. We reply with a quotation, and deliver once you confirm."]
+      faq1P: ["How Do I Order Wholesale?", "Add items to your quote list in the catalogue, add your details and tap Send Request. We reply with a quotation, and deliver once you confirm."]
     },
     ar: {
       prod: "منتج", lpt: "أصناف بأسعار منخفضة", lps: "أقل أسعار الجملة", lpb: "سعر منخفض", tagx: "أفضل الأسعار",
@@ -81,12 +81,12 @@
         ["هل أحصل على فاتورة ضريبية؟", "نعم، نحن مسجلون في ضريبة القيمة المضافة (311216962600003)، وكل طلب يصدر بفاتورة ضريبية."]
       ],
       roadP: [
-        ["اختر أصنافك", "تصفّح الكتالوج وسجّل أرقام الأصناف التي تحتاجها."],
-        ["أرسل قائمتك", "أرسل أرقام الأصناف وكمية كل صنف إلى فريق المبيعات."],
+        ["اختر أصنافك", "تصفّح الكتالوج وأضف الأصناف إلى قائمة عرض السعر مع كمية كل صنف."],
+        ["أرسل قائمتك", "افتح قائمة عرض السعر، وأدخل بياناتك واضغط «أرسل الطلب»."],
         ["استلم عرض السعر", "نؤكد توفر كل صنف وسعره، مع الإجمالي شامل ضريبة القيمة المضافة."],
         ["أكّد واستلم", "نوصل طلبك كاملًا إلى محلك."]
       ],
-      faq1P: ["كيف أطلب بالجملة؟", "سجّل أرقام الأصناف والكميات من الكتالوج وأرسلها إلى فريق المبيعات. نرد عليك بعرض سعر، ونوصل الطلب بعد تأكيدك."]
+      faq1P: ["كيف أطلب بالجملة؟", "أضف الأصناف إلى قائمة عرض السعر في الكتالوج، وأدخل بياناتك واضغط «أرسل الطلب». نرد عليك بعرض سعر، ونوصل الطلب بعد تأكيدك."]
     }
   };
   function T() { return TXT[S.lang()]; }

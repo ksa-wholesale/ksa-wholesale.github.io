@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-o+Qr/AsQLeV3tKY3Ndzrzf8GCSDvnmlXG7hfYrYh1Pw=' 'sha256-Ib6bfXK1i13sW15Zp3h/xlPms6WkiSptB3+CLGR/Rfg='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-o+Qr/AsQLeV3tKY3Ndzrzf8GCSDvnmlXG7hfYrYh1Pw=' 'sha256-Ib6bfXK1i13sW15Zp3h/xlPms6WkiSptB3+CLGR/Rfg='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://erppluss.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#06363c">
 <meta name="color-scheme" content="light dark">
 <title>Catalogue | Arwa Wholesale</title>
 <link rel="icon" href="../mark.svg">
-<link rel="stylesheet" href="../style.css?v=14">
+<link rel="stylesheet" href="../style.css?v=15">
 <script>(function(){var d=document.documentElement,l=null;try{l=localStorage.getItem("ws.lang")}catch(e){}if(l==="ar"){d.lang="ar";d.dir="rtl";d.classList.add("i18n");setTimeout(function(){d.classList.remove("i18n")},1500)}d.classList.add("js")})();</script>
-<script src="../site.js?v=14" defer></script>
-<script src="../data.js?v=14" defer></script>
-<script src="../app.js?v=14" defer></script>
+<script src="../site.js?v=15" defer></script>
+<script src="../data.js?v=15" defer></script>
+<script src="../app.js?v=15" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a[data-pre]"},"eagerness":"moderate"}]}</script>
 </head>
-<body data-page="catalogue" data-kind="public" data-root="../" data-home="../" data-view="l">
+<body data-page="catalogue" data-kind="public" data-root="../" data-home="../" data-sm="main" data-view="l">
 <a class="skip" href="#main" data-t="skip">Skip to Content</a>
 <header class="hdr" id="hdr">
   <div class="wrap hdr-in">
@@ -35,7 +35,7 @@
   <section class="phero">
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="wrap phero-in">
-      <div class="phero-t"><nav class="crumbs" aria-label="Breadcrumb"><a href="../" data-t="nHome">Home</a><span aria-hidden="true">/</span><span aria-current="page" data-t="nCat">Catalogue</span></nav><h1 data-t="catH">Wholesale Catalogue</h1><p class="phero-s" data-t="catSubP">Every product with its photo, item number, name and price + VAT.</p></div>
+      <div class="phero-t"><nav class="crumbs" aria-label="Breadcrumb"><a href="../" data-t="nHome">Home</a><span aria-hidden="true">/</span><span aria-current="page" data-t="nCat">Catalogue</span></nav><h1 data-t="catH">Wholesale Catalogue</h1><p class="phero-s" data-t="catSub">Every product with its photo, item number, name and price + VAT. Add items to your quote list.</p></div>
       <dl class="phero-m"><div><dt data-t="prods">Products</dt><dd>5,045</dd></div><div><dt data-t="cats">Categories</dt><dd>24</dd></div><div><dt data-t="lpShort">Low Price</dt><dd>1,658</dd></div></dl>
       </div>
   </section>
@@ -52,7 +52,7 @@
   </div>
   <div class="wrap lw2">
     <div class="ltop"><p class="cnt" id="cnt" aria-live="polite"></p><div class="pager" id="pg-top"></div></div>
-    <div class="dhead" id="dhead"><span class="h-ph"></span><button type="button" data-col="code" data-t="hCode">Item No.</button><button type="button" data-col="en" data-t="hName">Name</button><span class="h-sp" data-t="hSp">Price</span><button type="button" data-col="cat" data-t="hCat">Category</button><span class="h-q"></span></div>
+    <div class="dhead" id="dhead"><span class="h-ph"></span><button type="button" data-col="code" data-t="hCode">Item No.</button><button type="button" data-col="en" data-t="hName">Name</button><span class="h-sz" data-t="hSz">Size</span><span class="h-sp" data-t="hSp">Price</span><button type="button" data-col="cat" data-t="hCat">Category</button><span class="h-q"></span></div>
     <div id="list" class="list"></div>
     <div class="pager pager-b" id="pg-bot"></div>
     <noscript><p class="nojs">Please turn on JavaScript to see the products · <span lang="ar" dir="rtl">يرجى تفعيل جافاسكربت لعرض المنتجات</span></p></noscript>
@@ -86,14 +86,73 @@
       <p class="lb-ct" id="lbct"></p>
       <p class="lb-lp lb-na" id="lbna" hidden data-t="naLong">New Arrival</p>
       <p class="lb-lp" id="lblp" hidden data-t="lpBadge">Low Price</p>
-      <p class="lbsp" id="lbsp" hidden></p><p class="lb-hint" data-t="lbHint">Swipe or Use the Arrow Keys</p>
+      <p class="lbsz" id="lbsz" hidden></p>
+      <p class="lbsp" id="lbsp" hidden></p><div class="lb-q"><div class="qty" role="group" aria-label="Quantity"><button type="button" data-d="-1" aria-label="Less">−</button><input id="lbqty" type="number" min="1" max="99999" value="1" inputmode="numeric" aria-label="Quantity"><button type="button" data-d="1" aria-label="More">+</button></div>
+        <button type="button" class="btn hot mag" id="lbadd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-t="addQ">Add to Quote List</span></button></div>
+<p class="lb-hint" data-t="lbHint">Swipe or Use the Arrow Keys</p>
     </div>
   </div>
   <button type="button" class="ix lbx" id="lbx" aria-label="Close" data-ta="close" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <button type="button" class="lbp" id="lbprev" aria-label="Previous" data-ta="prev"><svg viewBox="0 0 24 24" aria-hidden="true" class="arr"><path d="M15 6l-6 6 6 6"/></svg></button>
   <button type="button" class="lbnx" id="lbnext" aria-label="Next" data-ta="next"><svg viewBox="0 0 24 24" aria-hidden="true" class="arr"><path d="M9 6l6 6-6 6"/></svg></button>
 </dialog>
-<div class="dock"><button type="button" class="totop" id="totop" aria-label="Back to Top" data-ta="toTop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/></svg></button></div>
+<div class="dock">
+  <button type="button" class="totop" id="totop" aria-label="Back to Top" data-ta="toTop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/></svg></button>
+  <button type="button" class="dq" id="dq" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><span data-t="qList">Quote List</span><b id="dqn">0</b></button>
+</div>
+<dialog class="drawer" id="qd" aria-labelledby="qd-h">
+  <div class="qd-in">
+    <div class="qd-top"><h2 id="qd-h" data-t="qdH">Your Quote List</h2><button type="button" class="ix" id="qd-x" aria-label="Close" data-ta="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="qd-sub" data-t="qdSub">Set the quantity of each item, add your details and send the request. We confirm availability and reply with a quotation.</p>
+    <ul class="qd-list" id="qd-list"></ul>
+    <p class="qd-empty" id="qd-empty" data-t="qdEmpty">Your list is empty. Tap + on any product to add it.</p>
+    <div class="qd-me" id="qd-me">
+      <div class="qd-bt"><span class="btl" id="qd-btl" data-t="btL">Request As</span>
+        <div class="seg" id="qd-bt" role="radiogroup" aria-labelledby="qd-btl"><button type="button" role="radio" data-bt="company" aria-checked="true" data-t="btCo">Company</button><button type="button" role="radio" data-bt="individual" aria-checked="false" data-t="btIn">Individual</button></div>
+      </div>
+      <p class="zn" id="qd-zn" data-t="zn">We require these details for ZATCA e-invoicing of companies: the name as in the CR, VAT number, CR number and national address.</p>
+      <div class="qd-two" id="qd-co">
+        <label class="w" for="qd-org"><span data-t="fCoN">Company Name (as in CR)</span><input id="qd-org" type="text" autocomplete="organization" maxlength="140"></label>
+        <label for="qd-vat" id="qd-vatw"><span data-t="fVat">VAT Number</span><input id="qd-vat" type="text" inputmode="numeric" maxlength="20" dir="ltr" autocomplete="off" placeholder="15 digits" data-tp="phVat"></label>
+        <label for="qd-cr"><span data-t="fCr">CR Number</span><input id="qd-cr" type="text" inputmode="numeric" maxlength="14" dir="ltr" autocomplete="off" placeholder="10 digits" data-tp="phCr"></label>
+        <label class="ck w" for="qd-novat"><input id="qd-novat" type="checkbox"><span data-t="fNovat">Not Registered for VAT</span></label>
+        <p class="sub2 w" data-t="fAddr">National Address</p>
+        <label for="qd-bno"><span data-t="fBno">Building No.</span><input id="qd-bno" type="text" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="off" placeholder="4 digits" data-tp="phBno"></label>
+        <label for="qd-street"><span data-t="fStreet">Street</span><input id="qd-street" type="text" autocomplete="address-line1" maxlength="140"></label>
+        <label for="qd-district"><span data-t="fDist">District</span><input id="qd-district" type="text" maxlength="80"></label>
+        <label for="qd-city"><span data-t="fc">City</span><input id="qd-city" type="text" autocomplete="address-level2" maxlength="60"></label>
+        <label for="qd-zip"><span data-t="fZip">Postal Code</span><input id="qd-zip" type="text" inputmode="numeric" maxlength="7" dir="ltr" autocomplete="postal-code" placeholder="5 digits" data-tp="phZip"></label>
+      </div>
+      <div class="qd-two">
+        <label for="qd-name"><span data-t="fn">Name</span><input id="qd-name" type="text" autocomplete="name" maxlength="80"></label>
+        <label for="qd-phone"><span data-t="fp">Mobile (WhatsApp)</span><input id="qd-phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" dir="ltr"></label>
+        <label class="w" for="qd-email" id="qd-emw"><span data-t="em">E-mail</span><input id="qd-email" type="email" autocomplete="email" maxlength="140" dir="ltr"></label>
+      </div>
+      <label class="qd-note" for="qd-note"><span data-t="qdNote">Notes (Optional)</span><textarea id="qd-note" rows="2"></textarea></label>
+      <input class="hp" id="qd-web" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </div>
+    <div class="qd-act">
+      <button type="button" class="btn hot" id="qd-req"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5"/><path d="M21 3 14.5 21l-4-7.5L3 9.5z"/></svg><span data-t="qdReq">Send Request</span></button>
+      <button type="button" class="lnk" id="qd-clear" data-t="qdClear">Clear List</button>
+    </div>
+    <p class="qd-msg" id="qd-msg" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+<dialog class="drawer ap" id="ap" aria-labelledby="ap-h">
+  <div class="qd-in">
+    <div class="qd-top"><h2 id="ap-h" data-t="apH">Ask for the Price</h2><button type="button" class="ix" id="ap-x" aria-label="Close" data-ta="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="qd-sub" data-t="apSub">Leave your name and mobile number, and our sales team will call you with the price of this item.</p>
+    <div class="ap-it"><img id="ap-img" alt="" width="72" height="72"><div><p class="cd" id="ap-cd" dir="ltr"></p><p class="ap-en" id="ap-en"></p></div></div>
+    <div class="ap-q"><span data-t="apQ">Quantity You Need</span><div class="ap-qw" id="ap-qw"></div></div>
+    <div class="qd-two">
+      <label for="ap-name"><span data-t="fn">Name</span><input id="ap-name" type="text" autocomplete="name" maxlength="80"></label>
+      <label for="ap-phone"><span data-t="fp">Mobile (WhatsApp)</span><input id="ap-phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" dir="ltr"></label>
+    </div>
+    <input class="hp" id="ap-web" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="qd-act"><button type="button" class="btn hot" id="ap-req"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5"/><path d="M21 3 14.5 21l-4-7.5L3 9.5z"/></svg><span data-t="apReq">Send Price Request</span></button></div>
+    <p class="qd-msg" id="ap-msg" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 </body>
 </html>

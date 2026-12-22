@@ -768,9 +768,9 @@ body[data-view=cont] .cc{font-size:14px;margin-top:0}
 body[data-view=cont] .qa{width:42px;height:42px;margin-top:-21px;inset-inline-end:16px}
 /* details = table */
 body{--qcol:10px}
-body[data-kind=arwa]{--qcol:52px}
-body[data-view=det]{--dcols:52px minmax(118px,160px) minmax(0,1fr) minmax(150px,190px) minmax(150px,230px) var(--qcol)}
-body.pon[data-view=det]{--dcols:52px minmax(110px,150px) minmax(0,1fr) minmax(140px,170px) minmax(130px,190px) minmax(130px,200px) var(--qcol)}
+body[data-kind=arwa],body[data-kind=public]{--qcol:52px}
+body[data-view=det]{--dcols:52px minmax(118px,150px) minmax(0,1fr) minmax(96px,150px) minmax(150px,190px) minmax(150px,220px) var(--qcol)}
+body.pon[data-view=det]{--dcols:52px minmax(110px,140px) minmax(0,1fr) minmax(90px,130px) minmax(140px,170px) minmax(130px,190px) minmax(130px,190px) var(--qcol)}
 body[data-view=det] .sp{font-size:11.5px}
 body[data-view=det] .sp b{font-size:15px}
 body.pon .h-pr{display:inline-flex}
@@ -789,9 +789,9 @@ body[data-view=det] .qa{position:static;margin:0;justify-self:center}
 body[data-view=det] .card .lpb{top:4px;inset-inline-start:4px}
 .dhead{display:none}
 body[data-view=det] .dhead{display:grid;grid-template-columns:var(--dcols);gap:0 14px;align-items:center;margin-bottom:8px;padding:0 1px;font-size:12.5px}
-.dhead button,.dhead .h-pr,.dhead .h-sp{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0;border:0;background:none;font-weight:700;font-size:12.5px;color:var(--sub);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;text-align:start}
-.dhead .h-sp{cursor:default}
-[lang=ar] .dhead button,[lang=ar] .dhead .h-sp{letter-spacing:0;text-transform:none;font-size:13px}
+.dhead button,.dhead .h-pr,.dhead .h-sp,.dhead .h-sz{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0;border:0;background:none;font-weight:700;font-size:12.5px;color:var(--sub);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;text-align:start}
+.dhead .h-sp,.dhead .h-sz{cursor:default}
+[lang=ar] .dhead button,[lang=ar] .dhead .h-sp,[lang=ar] .dhead .h-sz{letter-spacing:0;text-transform:none;font-size:13px}
 .dhead button::after{content:"";width:0;height:0;border:4.5px solid transparent;opacity:.0}
 .dhead button[data-dir=asc]{color:var(--ink)}
 .dhead button[data-dir=asc]::after{border-bottom-color:currentColor;border-top-width:0;opacity:1}
@@ -954,3 +954,63 @@ mark{background:color-mix(in srgb,var(--gold) 55%,transparent);color:inherit;bor
 .qd-two label.ck input{width:18px;height:18px;padding:0;flex:none;accent-color:var(--acc)}
 .qd-two label.off{opacity:.45}
 .qd-two input::placeholder{color:color-mix(in srgb,var(--sub) 65%,transparent)}
+/* ================================================================ v15 (owner 22 Dec 2026)
+   quantity + Add on every card (like the medical site), Ask Price for a product with no price, the size printed on the photo */
+.cf{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px;margin-top:-4px}
+.cq{flex:1 1 104px;display:inline-flex;align-items:center;min-width:0;height:38px;border:1.5px solid var(--line2);border-radius:999px;background:var(--card);overflow:hidden}
+.cqb{flex:none;width:30px;height:100%;border:0;background:transparent;font-size:18px;font-weight:600;line-height:1;cursor:pointer;color:var(--ink)}
+.cqb:hover{background:var(--paper2)}
+.cq input{flex:1 1 0;width:30px;min-width:0;height:100%;padding:0;border:0;background:transparent;text-align:center;font-weight:700;font-size:15px;color:var(--ink);-moz-appearance:textfield;appearance:textfield}
+.cq input::-webkit-inner-spin-button,.cq input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.cq input:focus{outline:0;background:var(--paper2)}
+.cu{flex:none;font-size:10.5px;font-weight:700;letter-spacing:.03em;color:var(--sub);padding-inline-end:2px}
+.cadd{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 14px;border:0;border-radius:999px;background:var(--coral);color:var(--cink);
+  font:700 14px/1 var(--fb);white-space:nowrap;cursor:pointer;box-shadow:0 10px 20px -12px rgb(255 91 58/.8);transition:background .2s,color .2s,transform .2s}
+[lang=ar] .cadd{font-family:"Readex Pro",sans-serif;font-weight:600}
+.cadd svg{width:16px;height:16px;stroke-width:2.6;flex:none}
+.cadd svg+svg,.cadd.on svg:first-child{display:none}
+.cadd.on svg+svg{display:block}
+.cadd.on{background:var(--petrol);color:#fff;box-shadow:none}
+.cadd:active{transform:scale(.97)}
+/* grid views: the card foot; row views: the round + button, always shown */
+body:is([data-view=xl],[data-view=l],[data-view=m],[data-view=cont]) .qa{display:none}
+body:is([data-view=s],[data-view=list],[data-view=tile],[data-view=det]) .cf{display:none}
+body:is([data-view=s],[data-view=list],[data-view=tile],[data-view=det]) .qa{opacity:1;transform:none}
+body[data-view=m] .cq{display:none}
+body[data-view=m] .cf{padding:0 9px 10px}
+body[data-view=m] .cadd{height:34px;padding:0 10px;font-size:13px}
+body[data-view=cont] .nm{padding:14px 8px}
+body[data-view=cont] .cf{flex:none;flex-direction:column;flex-wrap:nowrap;align-self:center;width:176px;margin:0;padding:14px 0;padding-inline-end:16px}
+body[data-view=cont] .cq,body[data-view=cont] .cadd{flex:none;width:100%}
+/* no price yet */
+.sp.ask{display:block}
+.askp{display:inline-flex;align-items:center;height:30px;padding:0 12px;border:1.5px solid var(--acc);border-radius:999px;background:transparent;color:var(--acc);font:700 13px/1 var(--fb);white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
+[lang=ar] .askp{font-family:"Readex Pro",sans-serif;font-weight:600}
+.askp:hover{background:var(--acc);color:#fff}
+.lbsp .askp{height:46px;padding:0 22px;font-size:15px}
+body[data-view=list] .sp.ask{flex:none}
+/* size printed on the supplier's photo */
+.sz{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;line-height:1.3;color:var(--sub);font-variant-numeric:tabular-nums}
+.sz svg{width:14px;height:14px;flex:none}
+.sz:empty,body[data-view=list] .sz{display:none}
+body[data-view=det] .sz:empty{display:block}
+body[data-view=det] .sz:empty::before{content:"\2013";color:var(--line2)}
+.lbsz{font-size:14px;font-weight:600;color:var(--sub)}
+.lbsz b{font-size:16px;color:var(--ink)}
+.lbsz[hidden]{display:none}
+/* Ask Price dialog */
+.ap-it{display:flex;align-items:center;gap:14px;margin-top:16px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--paper2)}
+.ap-it img{flex:none;width:72px;height:72px;padding:4px;border-radius:12px;background:#fff;object-fit:contain}
+.ap-it .cd{display:inline-block;margin-bottom:6px}
+.ap-en{font-weight:650;font-size:15px;line-height:1.3}
+.ap-q{display:flex;flex-direction:column;gap:6px;margin:14px 0 10px;font-size:13px;font-weight:600;color:var(--sub)}
+.ap-qw{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.ap-qw .qty{height:44px}
+@media (max-width:640px){
+  body[data-view=cont] .card{flex-wrap:wrap}
+  body[data-view=cont] .cf{width:100%;flex-direction:row;align-self:stretch;padding:0 12px 12px}
+  body[data-view=cont] .cq,body[data-view=cont] .cadd{flex:1 1 0;width:auto}
+  body[data-view=det] .sz,body[data-view=det] .sz:empty{display:none}
+  body[data-view=s] .card{contain-intrinsic-size:auto 104px}
+  body[data-view=cont] .card{contain-intrinsic-size:auto 210px}
+}
