@@ -1014,3 +1014,27 @@ body[data-view=det] .sz:empty::before{content:"\2013";color:var(--line2)}
   body[data-view=s] .card{contain-intrinsic-size:auto 104px}
   body[data-view=cont] .card{contain-intrinsic-size:auto 210px}
 }
+/* ================================================================ v17 (owner 23 Dec 2026: "no piece purchase, only carton ... each image
+   has how many pieces in one carton, show that"): pieces in one carton under the price, the carton block in the viewer, a fixed
+   "Carton" unit beside every quantity (the Carton / Piece switch is gone) */
+.pk{flex-basis:100%;display:block;margin-top:3px;font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.01em;color:var(--acc);font-variant-numeric:tabular-nums}
+.sp.ask .pk{margin-top:6px}
+body[data-view=cont] .pk{font-size:13px}
+body[data-view=list] .pk{flex-basis:auto;display:inline;margin:0;margin-inline-start:8px}
+.lbpk{display:grid;gap:7px;padding:12px 14px;border-radius:14px;background:var(--paper2);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}
+.lbpk[hidden]{display:none}
+.lbpk p{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}
+.lbpk span{min-width:104px}
+.lbpk b{font-size:17px;color:var(--ink)}
+.lbpk i{font-style:normal}
+.lbpk .only{font-size:12.5px;font-weight:700;color:var(--acc);letter-spacing:.02em}
+.ctag{display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:999px;background:var(--paper3);border:1px solid var(--line);color:var(--ink);font:700 13px/1 var(--fb);white-space:nowrap}
+[lang=ar] .ctag{font-family:"Readex Pro",sans-serif;font-weight:600}
+.lbtag{height:50px;padding:0 18px;font-size:14px}
+.qd-list .qtag{grid-column:3;grid-row:2;justify-self:stretch;height:30px}
+.qd-list .qpk{display:block;margin-top:2px;font-size:12px;font-weight:700;color:var(--acc)}
+.aptag{height:44px}
+/* the quote list drawer: since the Company details form (22 Dec) the drawer is taller than most computer screens and the list of
+   items was squeezed to 0 px height - the whole drawer scrolls now (as it already did below 820 px), the items always show */
+.qd-in{overflow-y:auto}
+.qd-list{flex:none;overflow:visible}

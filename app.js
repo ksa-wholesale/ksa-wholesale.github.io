@@ -33,14 +33,22 @@
   var SP = DATA.sp || [], SU = {};
   /* v15: the size printed on the supplier's photo {n: "10×18 cm · 300 ml"} (none printed = no entry) */
   var SZ = DATA.sz || {}, SZ_AR = { cm: "سم", mm: "مم", m: "م", ml: "مل", L: "لتر", g: "جم", kg: "كجم", in: "إنش", lights: "ضوء", yd: "ياردة", mic: "ميكرون", oz: "أونصة" };
-  // Arabic: units in Arabic, and each number group kept left to right (14.5×7 stays 14.5×7, not 7×14.5)
-  function szText(s) { return S.lang() === "ar" ? s.replace(/\b(cm|mm|ml|kg|g|m|L|in|lights|yd|mic|oz)\b/g, function (u) { return SZ_AR[u]; })
+  // Arabic: units in Arabic, and each number group kept left to right (14.5×7 stays 14.5×7, not 7×14.5)
+  function szText(s) { return S.lang() === "ar" ? s.replace(/\b(cm|mm|ml|kg|g|m|L|in|lights|yd|mic|oz)\b/g, function (u) { return SZ_AR[u]; })
     .replace(/\d[\d.×\/–-]*\d|\d/g, function (d) { return "\u2066" + d + "\u2069"; }) : s; }
   Object.keys(DATA.su || {}).forEach(function (u) { DATA.su[u].forEach(function (n) { SU[n] = u; }); });
+  /* v17 (owner 23 Dec 2026: "only carton purchase ... each image has how many pieces in one carton, show that"): pieces in one
+     carton in the same order as the items (0 = not known); the carton price = the list price x the list units in a carton */
+  var PC = DATA.pc || [];
+  function lt(s) { return "\u2066" + s + "\u2069"; }
+  function unitPcs(c) { return c.su === "DOZ" ? 12 : 1; }
+  function ctnPrice(c) { return c.sp && c.pc ? Math.round(c.sp * c.pc / unitPcs(c) * 100 + 1e-6) / 100 : 0; }
+  function money2(v) { return Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function pkText(c) { return t("pkCard", { n: lt(fmt(c.pc)) }); }
   var cards = DATA.items.map(function (r, i) {
     var g2 = r[6] || r[3], gn = GROUPS[g2 - 1] || ["", ""], gl = GROUPS[r[3] - 1] || ["", ""], gp = GROUPS[LPG - 1] || ["", ""], fn = ("000" + r[0]).slice(-4) + ".webp";
     var c = { n: r[0], i: i, g: r[3], g2: g2, lp: r[3] === LPG || r[7] === 1, na: r[3] === NAG, cd: r[1], en: r[2], cen: gn[0], car: gn[1], w: r[4], h: r[5],
-      img: P + "i/" + fn, th: P + "t/" + fn, el: null, a: null, sp: +SP[i] || 0, su: SU[r[0]] || "PCS", sz: SZ[r[0]] || "" };
+      img: P + "i/" + fn, th: P + "t/" + fn, el: null, a: null, sp: +SP[i] || 0, su: SU[r[0]] || "PCS", sz: SZ[r[0]] || "", pc: +PC[i] || 0 };
     c.key = norm(c.cd + " " + c.cd.replace(/-/g, "") + " " + c.en + " " + c.cen + " " + c.car + (r[6] ? " " + gl[0] + " " + gl[1] : "") +
       (r[7] === 1 ? " " + gp[0] + " " + gp[1] : ""));
     return c;
@@ -58,12 +66,24 @@
   }
   function spInner(c) { var m = S.money(c.sp, c.su); return '<b dir="ltr">' + esc(m.a) + '</b> <span>' + esc(m.t) + '</span>'; }
   /* no price yet: "Ask Price" where the page can send (else an empty cell, so the Details columns stay in line) */
+  /* pieces in one carton, under the price ("1 CTN = 144 PCS") */
+  function pkHtml(c) { return c.pc ? '<em class="pk">' + esc(pkText(c)) + '</em>' : ""; }
   function spHtml(c) {
-    if (c.sp) return '<p class="sp">' + spInner(c) + '</p>';
-    return ASK ? '<p class="sp ask"><button type="button" class="askp">' + esc(t("askP")) + '</button></p>' : '<p class="sp"></p>';
+    if (c.sp) return '<p class="sp">' + spInner(c) + pkHtml(c) + '</p>';
+    return ASK ? '<p class="sp ask"><button type="button" class="askp">' + esc(t("askP")) + '</button>' + pkHtml(c) + '</p>' : '<p class="sp">' + pkHtml(c) + '</p>';
+  }
+  /* the viewer: the carton (pieces, dozens when priced per dozen) and the carton price */
+  function lbPkHtml(c) {
+    var h = "";
+    if (c.pc) {
+      var dz = c.su === "DOZ" && c.pc % 12 === 0 ? ' <i>(' + esc(t("pkD", { k: lt(fmt(c.pc / 12)) })) + ')</i>' : "", cp = ctnPrice(c);
+      h = '<p><span>' + esc(t("pkL")) + '</span><b>' + esc(t("pkV", { n: lt(fmt(c.pc)) })) + '</b>' + dz + '</p>';
+      if (cp) h += '<p><span>' + esc(t("pkP")) + '</span><b dir="ltr">' + esc(money2(cp)) + '</b> <i>' + esc(t("sar") + " " + t("vat")) + '</i></p>';
+    }
+    return h + '<p class="only">' + esc(t("ctnOnly")) + '</p>';
   }
   function szHtml(c) { return c.sz ? '<p class="sz">' + IC_RULER + '<span dir="auto">' + esc(szText(c.sz)) + '</span></p>' : '<p class="sz"></p>'; }
-  /* quantity + Add (cartons; the unit can be changed in the viewer and the quote list) */
+  /* quantity + Add (always cartons - v17) */
   function footHtml() {
     return '<div class="cf"><div class="cq"><button type="button" class="cqb" data-d="-1" aria-label="\u2212">\u2212</button>' +
       '<input type="number" min="1" max="99999" value="1" inputmode="numeric" aria-label="' + esc(t("qtyL")) + '"><span class="cu"></span>' +
@@ -406,7 +426,7 @@
   /* ---- photo viewer (dialog) ---- */
   var lb = $("lb"), lbFig = $("lbfig"), lbImg = $("lbimg"), lbCdT = $("lbcdt"), lbCd = $("lbcd"), lbEn = $("lben"), lbCt = $("lbct"), lbLp = $("lblp"), lbNa = $("lbna"),
     lbN = $("lbn"), lbPrev = $("lbprev"), lbNext = $("lbnext"), lbClose = $("lbx"), lbWa = $("lbwa"), lbPr = $("lbpr"), lbSp = $("lbsp"), lbAdd = $("lbadd"), lbQty = $("lbqty"),
-    lbSz = $("lbsz");
+    lbSz = $("lbsz"), lbPk = $("lbpk");
   var cur = -1, pushed = false, zoomed = false;
   function setZoom(on, x, y) {
     zoomed = on;
@@ -437,12 +457,13 @@
       lbSp.innerHTML = c.sp ? spInner(c) : ASK ? '<button type="button" class="btn ghost askp">' + esc(t("askP")) + '</button>' : "";
     }
     if (lbSz) { lbSz.hidden = !c.sz; lbSz.innerHTML = c.sz ? '<span>' + esc(t("szL")) + '</span> <b dir="auto">' + esc(szText(c.sz)) + '</b>' : ""; }
+    if (lbPk) { var ph = lbPkHtml(c); lbPk.hidden = !ph; lbPk.innerHTML = ph; }
     if (lbPr) { var p = priceOf(c); lbPr.hidden = !p; lbPr.textContent = p ? "Cost " + p[1] + " / " + p[2] + "  \u00b7  PCS " + p[3] : ""; }
     lbN.textContent = fmt(cur + 1) + " / " + fmt(seq.length);
     lbPrev.disabled = cur <= 0; lbNext.disabled = cur >= seq.length - 1;
     if (lbWa && S.wa) lbWa.href = "https://wa.me/" + S.wa + "?text=" + encodeURIComponent(t("waItem", { cd: c.cd, en: c.en }));
     if (lbQty) lbQty.value = S.quote.qty(c.n) || 1;
-    if (lbU) lbU.set(S.quote.unit(c.n));
+    if (lbU) lbU.set(lbQty.value);
     lbBtn();
     [cur - 1, cur + 1].forEach(function (k) { if (seq[k]) (new Image()).src = seq[k].img; });
   }
@@ -489,17 +510,18 @@
   lbNext.addEventListener("click", function () { step(1); });
   if (lbSp) lbSp.addEventListener("click", function (e) {
     var c = seq[cur];
-    if (c && ASK && e.target.closest(".askp")) S.ask(c, lbQty ? lbQty.value : 1, lbU ? lbU.value() : "ctn");
+    if (c && ASK && e.target.closest(".askp")) S.ask(c, lbQty ? lbQty.value : 1, "ctn");
   });
   lbCd.addEventListener("click", function () { var c = seq[cur]; if (c) S.copy(c.cd).then(function (ok) { S.toast(ok ? t("copied") : t("nocopy")); }); });
   if (lbAdd) {
-    var lbU = S.uomBox("ctn", function () {});
-    lbU.classList.add("uom-lb");
+    /* v17: the quantity is always cartons - a fixed "Carton(s)" beside it instead of the old Carton / Piece switch */
+    var lbU = S.ctnTag(1, "lbtag");
     lbQty.parentNode.parentNode.insertBefore(lbU, lbQty.parentNode.nextSibling);
-    lbAdd.addEventListener("click", function () { var c = seq[cur]; if (c) { S.quote.add(c, lbQty.value, lbU.value()); lbBtn(); qaState(c); } });
+    lbAdd.addEventListener("click", function () { var c = seq[cur]; if (c) { S.quote.add(c, lbQty.value, "ctn"); lbBtn(); qaState(c); } });
     [].forEach.call(lb.querySelectorAll(".lb-q .qty button"), function (b) {
-      b.addEventListener("click", function () { lbQty.value = Math.max(1, Math.min(99999, (parseInt(lbQty.value, 10) || 1) + (+b.getAttribute("data-d")))); });
+      b.addEventListener("click", function () { lbQty.value = Math.max(1, Math.min(99999, (parseInt(lbQty.value, 10) || 1) + (+b.getAttribute("data-d")))); lbU.set(lbQty.value); });
     });
+    lbQty.addEventListener("input", function () { lbU.set(parseInt(lbQty.value, 10) || 1); });
   }
   /* photo: tap = zoom in / out (zoom follows the pointer), swipe = next / previous */
   var x0 = null, y0 = 0, moved = false;
@@ -588,7 +610,8 @@
     sortOptions();
     cards.forEach(function (c) {
       if (!c.el) return;
-      var b = c.el.querySelector(".lpb"), sp = c.el.querySelector(".sp span"), ab = c.el.querySelector(".askp"), sz = c.el.querySelector(".sz span");
+      var b = c.el.querySelector(".lpb"), sp = c.el.querySelector(".sp span"), ab = c.el.querySelector(".askp"), sz = c.el.querySelector(".sz span"), pk = c.el.querySelector(".pk");
+      if (pk) pk.textContent = pkText(c);
       if (b) b.textContent = t(c.na ? "naBadge" : "lpBadge");
       if (sp) sp.textContent = S.money(c.sp, c.su).t;
       if (ab) ab.textContent = t("askP");

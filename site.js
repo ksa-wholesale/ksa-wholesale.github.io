@@ -50,6 +50,7 @@
       mN: "Name", mS: "Store or company", mC: "City",
       sar: "SAR", vat: "+ VAT", u1_PCS: "PCS", u1_DOZ: "DOZ",
       add: "Add", inListS: "Added", u_ctnS: "CTN", u_pcsS: "PCS", askP: "Ask Price", szL: "Size",
+      pkL: "Carton", pkV: "{n} PCS", pkD: "{k} DOZ", pkP: "Carton Price", pkCard: "1 CTN = {n} PCS", ctnOnly: "Sold by Carton Only",
       apMsg: "Thank you. Your request {ref} has reached our sales team. We will call you with the price.",
       apAlready: "Your price request for this item has been sent. We will call you soon.",
       failP: "Could not send right now. Please try again in a few minutes."
@@ -95,6 +96,7 @@
       fail: "تعذّر الإرسال الآن. يرجى إرساله عبر واتساب.",
       mN: "الاسم", mS: "المتجر أو الشركة", mC: "المدينة", sar: "ر.س", vat: "+ الضريبة", u1_PCS: "حبة", u1_DOZ: "درزن",
       add: "أضف", inListS: "في القائمة", u_ctnS: "كرتون", u_pcsS: "حبة", askP: "اسأل عن السعر", szL: "المقاس", hSz: "المقاس",
+      pkL: "الكرتون", pkV: "{n} حبة", pkD: "{k} درزن", pkP: "سعر الكرتون", pkCard: "الكرتون = {n} حبة", ctnOnly: "البيع بالكرتون فقط",
       apH: "اطلب السعر", apSub: "اترك اسمك ورقم جوالك، وسيتصل بك فريق المبيعات بسعر هذا الصنف.", apQ: "الكمية المطلوبة", apReq: "أرسل طلب السعر",
       apMsg: "شكرًا لك. وصل طلبك {ref} إلى فريق المبيعات، وسنتصل بك بالسعر.",
       apAlready: "تم إرسال طلب السعر لهذا الصنف، وسنتصل بك قريبًا.",
@@ -155,10 +157,7 @@
       e.setAttribute("placeholder", lang === "ar" && D.ar[k] != null ? nums(D.ar[k], EN[k]) : EN[k]);
     });
     d.querySelectorAll("[data-ta]").forEach(function (e) { e.setAttribute("aria-label", t(e.getAttribute("data-ta"))); });
-    d.querySelectorAll(".uom").forEach(function (g) {
-      g.setAttribute("aria-label", t("uomL"));
-      [].forEach.call(g.children, function (b) { b.textContent = t("u_" + b.getAttribute("data-u")); });
-    });
+    d.querySelectorAll(".ctag").forEach(function (g) { if (g.set) g.set(+g.getAttribute("data-q") || 1); });
     var lb = $("lang");
     if (lb) lb.setAttribute("aria-label", t("lang"));
     var mb = $("mbtn");
@@ -366,14 +365,22 @@
 
   /* ---------------------------------------------------------------- quote list */
   var Q = [], qd = $("qd"), dq = $("dq");
-  try { Q = JSON.parse(store.get("ws.quote") || "[]") || []; } catch (e) { Q = []; }
-  if (!Array.isArray(Q)) Q = [];
+  /* v17 (owner 23 Dec 2026: "there is no piece purchase, only carton"): every line is in cartons. A line saved earlier as
+     pieces becomes 1 carton (its piece count is not a carton count). */
+  function qnorm(a, save) {
+    if (!Array.isArray(a)) return [];
+    var old = 0;
+    a.forEach(function (x) { if (x && x.u !== "ctn") { old++; if (x.u === "pcs") x.q = 1; x.u = "ctn"; } });
+    if (old && save) store.set("ws.quote", JSON.stringify(a));
+    return a;
+  }
+  try { Q = qnorm(JSON.parse(store.get("ws.quote") || "[]") || [], true); } catch (e) { Q = []; }
   var qsubs = [];
   function qsave() { store.set("ws.quote", JSON.stringify(Q)); qsubs.forEach(function (fn) { fn(); }); renderQuote(); }
   function qfind(n) { for (var i = 0; i < Q.length; i++) if (Q[i].n === n) return i; return -1; }
   function qmsg() {
     var lines = [t("qHello")];
-    Q.forEach(function (x, i) { lines.push(t("qLine", { i: i + 1, cd: x.cd, en: x.en, q: x.q, u: uWord(x.u, x.q) })); });
+    Q.forEach(function (x, i) { lines.push(t("qLine", { i: i + 1, cd: x.cd, en: x.en, q: x.q, u: uWord(x.u, x.q) }) + (x.pc ? " (" + t("pkCard", { n: x.pc }) + ")" : "")); });
     var note = $("qd-note") ? $("qd-note").value.trim() : "";
     if (note) lines.push("", t("qNote") + ": " + note);
     var q = qfields(), co = q.ctype === "company", who = [];
@@ -416,26 +423,14 @@
     qdraw();
   }
   function nudge(a) { if (!a) return; a.classList.remove("nudge"); void a.offsetWidth; a.classList.add("nudge"); }
-  /* unit of each quote line: carton (default, wholesale) or piece */
-  var UNITS = ["ctn", "pcs"];
-  function uOf(u) { return u === "pcs" ? "pcs" : "ctn"; }
-  function uWord(u, q) { return t("u_" + uOf(u) + (+q === 1 ? "" : "N")); }
-  function uomBox(val, onset) {
-    var w = el("div", "uom"), cur = uOf(val);
-    w.setAttribute("role", "radiogroup"); w.setAttribute("aria-label", t("uomL"));
-    UNITS.forEach(function (u) {
-      var b = el("button", "", t("u_" + u));
-      b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("data-u", u);
-      b.setAttribute("aria-checked", u === cur ? "true" : "false");
-      b.addEventListener("click", function () {
-        cur = u;
-        [].forEach.call(w.children, function (x) { x.setAttribute("aria-checked", x.getAttribute("data-u") === u ? "true" : "false"); });
-        onset(u);
-      });
-      w.appendChild(b);
-    });
-    w.value = function () { return cur; };
-    w.set = function (u) { cur = uOf(u); [].forEach.call(w.children, function (x) { x.setAttribute("aria-checked", x.getAttribute("data-u") === cur ? "true" : "false"); }); };
+  /* unit of every quote line: the carton (v17, owner 23 Dec 2026: no piece purchase - the Carton / Piece choice is gone) */
+  function uOf() { return "ctn"; }
+  function uWord(u, q) { return t("u_ctn" + (+q === 1 ? "" : "N")); }
+  /* the fixed unit beside a quantity: "Carton" / "Cartons" (set(q) when the quantity changes) */
+  function ctnTag(q, cls) {
+    var w = el("span", "ctag" + (cls ? " " + cls : ""));
+    w.set = function (v) { w.setAttribute("data-q", String(+v || 1)); w.textContent = uWord("ctn", v); };
+    w.set(q);
     return w;
   }
   function qtyBox(val, onset) {
@@ -464,9 +459,12 @@
       li.appendChild(im);
       var cd = el("span", "cd2", x.cd); cd.dir = "ltr";
       li.appendChild(cd);
-      li.appendChild(qtyBox(x.q, function (v) { var k = qfind(x.n); if (k >= 0) { Q[k].q = v; store.set("ws.quote", JSON.stringify(Q)); qlink(); } }));
-      li.appendChild(el("span", "nm2", x.en));
-      li.appendChild(uomBox(x.u, function (u) { var k = qfind(x.n); if (k >= 0) { Q[k].u = u; store.set("ws.quote", JSON.stringify(Q)); qlink(); } }));
+      var tag = ctnTag(x.q, "qtag");
+      li.appendChild(qtyBox(x.q, function (v) { var k = qfind(x.n); tag.set(v); if (k >= 0) { Q[k].q = v; store.set("ws.quote", JSON.stringify(Q)); qlink(); } }));
+      var nm = el("span", "nm2", x.en);
+      if (x.pc) { var pk = el("span", "qpk", t("pkCard", { n: x.pc })); nm.appendChild(pk); }
+      li.appendChild(nm);
+      li.appendChild(tag);
       var rm = el("button", "lnk rm", t("remove"));
       rm.type = "button";
       rm.addEventListener("click", function () { var k = qfind(x.n); if (k >= 0) { Q.splice(k, 1); qsave(); toast(t("removed")); } });
@@ -484,8 +482,8 @@
     add: function (it, q, u, quiet) {
       var k = qfind(it.n);
       q = Math.max(1, Math.min(99999, parseInt(q, 10) || 1));
-      if (k >= 0) { Q[k].q = q; if (u) Q[k].u = uOf(u); qsave(); if (!quiet) toast(t("updated")); return; }
-      else { Q.push({ n: it.n, cd: it.cd, en: it.en, q: q, u: uOf(u) }); qsave(); toast(t("added")); }
+      if (k >= 0) { Q[k].q = q; Q[k].u = "ctn"; if (it.pc) Q[k].pc = it.pc; qsave(); if (!quiet) toast(t("updated")); return; }
+      else { var row = { n: it.n, cd: it.cd, en: it.en, q: q, u: "ctn" }; if (it.pc) row.pc = it.pc; Q.push(row); qsave(); toast(t("added")); }
       if (dq && !reduce) { dq.classList.remove("bump"); void dq.offsetWidth; dq.classList.add("bump"); }
     },
     toggle: function (it) {
@@ -553,7 +551,7 @@
     $("qd-clear").addEventListener("click", function () { if (!Q.length) return; Q = []; $("qd-note").value = ""; store.set("ws.qnote", ""); qsave(); toast(t("cleared")); });
     window.addEventListener("storage", function (e) {
       if (e.key !== "ws.quote") return;
-      try { Q = JSON.parse(e.newValue || "[]") || []; } catch (err) { Q = []; }
+      try { Q = qnorm(JSON.parse(e.newValue || "[]") || []); } catch (err) { Q = []; }
       qsubs.forEach(function (fn) { fn(); }); renderQuote();
     });
   }
@@ -579,7 +577,7 @@
     $("ap-cd").textContent = it.cd; $("ap-en").textContent = it.en;
     apQ = Math.max(1, Math.min(99999, parseInt(q, 10) || 1));
     apQB.querySelector("input").value = apQ;
-    apU.set(u || "ctn");
+    apU.set(apQ);
     var m = me();
     ["name", "phone"].forEach(function (k) { var i = $("ap-" + k); i.classList.remove("bad"); if (!i.value && m[k]) i.value = m[k]; });
     if (apDone[it.cd]) apMsg("apAlready", { c: "ok" }); else apMsg(null);
@@ -590,8 +588,8 @@
   }
   if (ap) {
     wireModal(ap, ap.querySelector(".qd-in"));
-    apQB = qtyBox(1, function (v) { apQ = v; });
-    apU = uomBox("ctn", function () {});
+    apQB = qtyBox(1, function (v) { apQ = v; apU.set(v); });
+    apU = ctnTag(1, "aptag");
     $("ap-qw").appendChild(apQB); $("ap-qw").appendChild(apU);
     $("ap-x").addEventListener("click", function () { closeModal(ap); });
     ["name", "phone"].forEach(function (k) {
@@ -602,7 +600,7 @@
       if (!apIt || apBusy || apDone[apIt.cd]) return;
       var it = apIt, f = { name: $("ap-name").value.trim(), phone: $("ap-phone").value.trim(), web: $("ap-web").value };
       apBusy = true; apState(); apMsg("sending");
-      send("price", f, [{ c: it.cd, q: apQ, u: apU.value() }]).then(function (r) {
+      send("price", f, [{ c: it.cd, q: apQ, u: "ctn" }]).then(function (r) {
         apBusy = false;
         if (r.ok) { apDone[it.cd] = 1; if (apIt === it) apMsg("apMsg", { ref: r.ref ? "\u2066" + r.ref + "\u2069" : "", c: "ok" }); toast(t("sentT")); }
         else if (r.err === "name" || r.err === "phone") {
@@ -797,7 +795,7 @@
   window.SITE = {
     t: t, lang: function () { return lang; }, on: function (fn) { subs.push(fn); }, norm: norm, num: num, toast: toast, copy: copy,
     quote: quote, wa: WA, kind: KIND, page: PAGE, root: ROOT, home: HOME, reduce: reduce, open: openModal, close: closeModal, wire: wireModal,
-    qtyBox: qtyBox, uomBox: uomBox, index: index, search: search, thumb: thumb, catUrl: CATURL, el: el,
+    qtyBox: qtyBox, ctnTag: ctnTag, index: index, search: search, thumb: thumb, catUrl: CATURL, el: el,
     send: send, me: me, meSave: meSave, store: store, nudge: nudge, errText: errText, money: money, ask: ap ? askPrice : null
   };
   setLang(lang, false);
