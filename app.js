@@ -13,7 +13,8 @@
     get: function (k) { try { return localStorage.getItem("wc." + k); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem("wc." + k, v); } catch (e) { /* private mode */ } }
   };
-  var VIEWS = ["xl", "l", "m", "s", "list", "det", "tile", "cont"], SORTS = ["cat", "code-a", "code-d", "en-a", "en-d"];
+  /* v25 (owner 30 Dec 2026: "date filter ... uploaded items date wise", "default is last uploaded"): "new" = Last Uploaded, first + default */
+  var VIEWS = ["xl", "l", "m", "s", "list", "det", "tile", "cont"], SORTS = ["new", "cat", "code-a", "code-d", "en-a", "en-d"];
   function pick(v, list, def) { return list.indexOf(v) >= 0 ? v : def; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
   var main = d.querySelector("main"), bar = $("bar"), listEl = $("list"), none = $("none"), cnt = $("cnt"), pgTop = $("pg-top"), pgBot = $("pg-bot");
@@ -40,6 +41,15 @@
   /* v17 (owner 23 Dec 2026: "only carton purchase ... each image has how many pieces in one carton, show that"): pieces in one
      carton in the same order as the items (0 = not known); the carton price = the list price x the list units in a carton */
   var PC = DATA.pc || [];
+  /* v25: upload day of every product: dd = the days (YYYY-MM-DD, newest first), di = index into dd in the same order as the items */
+  var DD = DATA.dd || [], DI = DATA.di || [];
+  function dayText(k) {
+    var s = DD[k];
+    if (!s) return "";
+    var p = s.split("-"), dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    try { return dt.toLocaleDateString(S.lang() === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); }
+    catch (e) { return s; }
+  }
   function lt(s) { return "\u2066" + s + "\u2069"; }
   function unitPcs(c) { return c.su === "DOZ" ? 12 : 1; }
   function ctnPrice(c) { return c.sp && c.pc ? Math.round(c.sp * c.pc / unitPcs(c) * 100 + 1e-6) / 100 : 0; }
@@ -48,7 +58,8 @@
   var cards = DATA.items.map(function (r, i) {
     var g2 = r[6] || r[3], gn = GROUPS[g2 - 1] || ["", ""], gl = GROUPS[r[3] - 1] || ["", ""], gp = GROUPS[LPG - 1] || ["", ""], fn = ("000" + r[0]).slice(-4) + ".webp";
     var c = { n: r[0], i: i, g: r[3], g2: g2, lp: r[3] === LPG || r[7] === 1, na: r[3] === NAG, cd: r[1], en: r[2], cen: gn[0], car: gn[1], w: r[4], h: r[5],
-      img: P + "i/" + fn, th: P + "t/" + fn, el: null, a: null, sp: +SP[i] || 0, su: SU[r[0]] || "PCS", sz: SZ[r[0]] || "", pc: +PC[i] || 0 };
+      img: P + "i/" + fn, th: P + "t/" + fn, el: null, a: null, sp: +SP[i] || 0, su: SU[r[0]] || "PCS", sz: SZ[r[0]] || "", pc: +PC[i] || 0,
+      di: DI[i] == null ? DD.length : +DI[i] };
     c.key = norm(c.cd + " " + c.cd.replace(/-/g, "") + " " + c.en + " " + c.cen + " " + c.car + (r[6] ? " " + gl[0] + " " + gl[1] : "") +
       (r[7] === 1 ? " " + gp[0] + " " + gp[1] : ""));
     return c;
@@ -135,13 +146,16 @@
 
   var col = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
   var CMP = {
+    "new": function (a, b) { return a.di - b.di || a.i - b.i; },
     "code-a": function (a, b) { return col.compare(a.cd, b.cd) || a.i - b.i; },
     "code-d": function (a, b) { return col.compare(b.cd, a.cd) || a.i - b.i; },
     "en-a": function (a, b) { return col.compare(a.en, b.en) || col.compare(a.cd, b.cd); },
     "en-d": function (a, b) { return col.compare(b.en, a.en) || col.compare(a.cd, b.cd); }
   };
   var params = new URLSearchParams(location.search);
-  var st = { q: params.get("q") || "", g: 0, sort: pick(store.get("sort2"), SORTS, "cat"), view: pick(store.get("view"), VIEWS, "l") };
+  /* v25: a new storage key, so every visitor starts on Last Uploaded (the owner's default); d = the upload day filter ("" = all) */
+  var st = { q: params.get("q") || "", g: 0, sort: pick(store.get("sort3"), SORTS, "new"), view: pick(store.get("view"), VIEWS, "l"),
+    d: Math.max(-1, DD.indexOf(params.get("d") || "")) };
   function hashG() { var m = /^#g(\d+)$/.exec(location.hash); return m && GROUPS[+m[1] - 1] ? +m[1] : 0; }
   st.g = hashG();
   var PERS = [50, 100, 200], per = +(store.get("per") || 50), page = 1;
@@ -170,18 +184,21 @@
   }
 
   /* ---- filter + sort + draw ---- */
-  var seq = [], counts = {}, quickNext = false;
+  var seq = [], counts = {}, dcounts = {}, dall = {}, quickNext = false;
   function pages() { return Math.max(1, Math.ceil(seq.length / per)); }
   function render() {
     terms = norm(st.q).split(" ").filter(Boolean);
     var list = st.sort === "cat" ? cards : cards.slice().sort(CMP[st.sort]);
-    counts = {};
+    counts = {}; dcounts = {}; dall = {};
     seq = list.filter(function (c) {
       var ok = !st.g || c.g === st.g || c.g2 === st.g || (st.g === LPG && c.lp);
       for (var k = 0; ok && k < terms.length; k++) ok = c.key.indexOf(terms[k]) >= 0;
-      if (ok) counts[c.g] = (counts[c.g] || 0) + 1;
+      if (ok) dall[c.di] = (dall[c.di] || 0) + 1;          /* v25: per day, before the day filter (the numbers in the date menu) */
+      if (ok && st.d >= 0) ok = c.di === st.d;
+      if (ok) { counts[c.g] = (counts[c.g] || 0) + 1; dcounts[c.di] = (dcounts[c.di] || 0) + 1; }
       return ok;
     });
+    dateOptions();
     page = 1;
     draw();
   }
@@ -199,7 +216,21 @@
       if (en) en.innerHTML = hl(c.en);
       ul.appendChild(li);
     }
-    if (st.sort === "cat") {
+    if (st.sort === "new") {
+      /* v25: a heading per upload day, newest first */
+      var dul = null, dk = -1;
+      part.forEach(function (c) {
+        if (c.di !== dk) {
+          dk = c.di;
+          var dsec = d.createElement("section");
+          dsec.className = "sec dts";
+          dsec.innerHTML = '<h2><span>' + esc(t("upOn", { d: dayText(dk) })) + '</span><em>' + fmt(dcounts[dk] || 0) + '</em></h2><ul class="grid"></ul>';
+          dul = dsec.lastChild;
+          frag.appendChild(dsec);
+        }
+        add(dul, c);
+      });
+    } else if (st.sort === "cat") {
       var ul = null, g = -1;
       part.forEach(function (c) {
         if (c.g !== g) {
@@ -327,6 +358,7 @@
     utmr = setTimeout(function () {
       var p = new URLSearchParams(location.search);
       if (st.q) p.set("q", st.q); else p.delete("q");
+      if (st.d >= 0) p.set("d", DD[st.d]); else p.delete("d");
       p.delete("item");
       var s = p.toString();
       try { history.replaceState(history.state, "", location.pathname + (s ? "?" + s : "") + location.hash); } catch (err) { /* ignore */ }
@@ -341,7 +373,7 @@
   });
   qx.addEventListener("click", function () { q.value = ""; qx.hidden = true; runSearch(); q.focus(); });
   $("none-clear").addEventListener("click", function () {
-    q.value = ""; qx.hidden = true; st.q = ""; st.g = 0; urlQ();
+    q.value = ""; qx.hidden = true; st.q = ""; st.g = 0; st.d = -1; urlQ();
     try { history.replaceState(history.state, "", location.pathname); } catch (err) { /* ignore */ }
     markChips(true); render(); toTopOfList();
   });
@@ -361,7 +393,28 @@
       b.setAttribute("data-dir", dir);
     });
   }
-  function setSort(v) { st.sort = v; sortSel.value = v; store.set("sort2", v); markHead(); swap(render); toTopOfList(); }
+  function setSort(v) { st.sort = v; sortSel.value = v; store.set("sort3", v); markHead(); swap(render); toTopOfList(); }
+
+  /* ---- v25: upload date filter ---- */
+  var dSel = $("dsel"), dLab = $("dlab");
+  function dateOptions() {
+    if (!dSel) return;
+    dSel.textContent = "";
+    var tot = 0;
+    Object.keys(dall).forEach(function (k) { tot += dall[k]; });
+    var o = d.createElement("option");
+    o.value = "-1"; o.textContent = t("allDates") + " (" + fmt(tot) + ")";
+    dSel.appendChild(o);
+    DD.forEach(function (s, k) {
+      if (!dall[k] && k !== st.d) return;
+      var x = d.createElement("option");
+      x.value = String(k); x.textContent = dayText(k) + " (" + fmt(dall[k] || 0) + ")";
+      dSel.appendChild(x);
+    });
+    dSel.value = String(st.d);
+    if (dLab) { dLab.classList.toggle("on", st.d >= 0); dLab.title = st.d >= 0 ? t("upOn", { d: dayText(st.d) }) : t("dateF"); }
+  }
+  if (dSel) dSel.addEventListener("change", function () { st.d = +dSel.value; urlQ(); swap(render); toTopOfList(); });
   sortSel.addEventListener("change", function () { setSort(sortSel.value); });
   dhead.addEventListener("click", function (e) {
     var b = e.target.closest("button[data-col]");
@@ -426,7 +479,7 @@
   /* ---- photo viewer (dialog) ---- */
   var lb = $("lb"), lbFig = $("lbfig"), lbImg = $("lbimg"), lbCdT = $("lbcdt"), lbCd = $("lbcd"), lbEn = $("lben"), lbCt = $("lbct"), lbLp = $("lblp"), lbNa = $("lbna"),
     lbN = $("lbn"), lbPrev = $("lbprev"), lbNext = $("lbnext"), lbClose = $("lbx"), lbWa = $("lbwa"), lbPr = $("lbpr"), lbSp = $("lbsp"), lbAdd = $("lbadd"), lbQty = $("lbqty"),
-    lbSz = $("lbsz"), lbPk = $("lbpk");
+    lbSz = $("lbsz"), lbPk = $("lbpk"), lbDt = $("lbdt");
   var cur = -1, pushed = false, zoomed = false;
   function setZoom(on, x, y) {
     zoomed = on;
@@ -456,6 +509,7 @@
       lbSp.hidden = !c.sp && !ASK;
       lbSp.innerHTML = c.sp ? spInner(c) : ASK ? '<button type="button" class="btn ghost askp">' + esc(t("askP")) + '</button>' : "";
     }
+    if (lbDt) { lbDt.hidden = !DD[c.di]; lbDt.innerHTML = DD[c.di] ? '<span>' + esc(t("upL")) + '</span> <b>' + esc(dayText(c.di)) + '</b>' : ""; }
     if (lbSz) { lbSz.hidden = !c.sz; lbSz.innerHTML = c.sz ? '<span>' + esc(t("szL")) + '</span> <b dir="auto">' + esc(szText(c.sz)) + '</b>' : ""; }
     if (lbPk) { var ph = lbPkHtml(c); lbPk.hidden = !ph; lbPk.innerHTML = ph; }
     if (lbPr) { var p = priceOf(c); lbPr.hidden = !p; lbPr.textContent = p ? "Cost " + p[1] + " / " + p[2] + "  \u00b7  PCS " + p[3] : ""; }
@@ -608,6 +662,8 @@
   /* ---- language: words drawn by this script ---- */
   S.on(function () {
     sortOptions();
+    dateOptions();
+    if (st.sort === "new") draw();
     cards.forEach(function (c) {
       if (!c.el) return;
       var b = c.el.querySelector(".lpb"), sp = c.el.querySelector(".sp span"), ab = c.el.querySelector(".askp"), sz = c.el.querySelector(".sz span"), pk = c.el.querySelector(".pk");
@@ -635,7 +691,7 @@
   window.WC_OPEN = function (n) {
     var c = byN[n];
     if (!c) return;
-    if (seq.indexOf(c) < 0) { st.q = ""; q.value = ""; qx.hidden = true; st.g = 0; markChips(false); render(); }
+    if (seq.indexOf(c) < 0) { st.q = ""; q.value = ""; qx.hidden = true; st.g = 0; st.d = -1; markChips(false); render(); }
     var k = seq.indexOf(c);
     page = Math.floor(k / per) + 1;
     draw();
